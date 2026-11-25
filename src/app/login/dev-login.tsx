@@ -1,21 +1,23 @@
-import { connection } from "next/server";
-import { localDb } from "@/lib/invitation/local-db";
+import { asSystem } from "@/lib/db";
+import { isSupabaseConfigured } from "@/lib/env";
 import { getMessages } from "@/i18n";
 import { devSignIn } from "./dev-actions";
 
-/** Selector de usuarios de prueba (solo cuando no hay Supabase configurado). */
+/** Selector de usuarios de prueba (base local, o Supabase con DEV_LOGIN=1). SOLO PRUEBAS. */
 export async function DevLogin({ next }: { next?: string }) {
-  await connection();
-  const db = await localDb();
-  const { rows } = await db.query<{ id: string; email: string; full_name: string; role: "super_admin" | "staff" | "client"; weddings: string | null }>(`
+  const rows = await asSystem((tx) =>
+    tx.query<{ id: string; email: string; full_name: string | null; role: "super_admin" | "staff" | "client"; weddings: string | null }>(`
     select p.id, p.email, p.full_name, p.role::text as role,
            (select string_agg(w.display_title, ', ') from public.wedding_members m join public.weddings w on w.id = m.wedding_id where m.user_id = p.id) as weddings
-    from public.profiles p order by p.role, p.email`);
+    from public.profiles p where p.is_active order by p.role, p.email`),
+  );
   const t = getMessages();
   return (
     <div className="space-y-3">
       <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
-        Modo local sin Supabase: entra como un usuario de prueba.
+        {isSupabaseConfigured
+          ? "Modo de pruebas (DEV_LOGIN): entra eligiendo un perfil. Desactívalo antes de lanzar."
+          : "Modo local sin Supabase: entra como un usuario de prueba."}
       </p>
       {rows.map((u) => (
         <form key={u.id} action={devSignIn}>

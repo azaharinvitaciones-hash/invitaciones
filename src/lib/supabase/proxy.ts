@@ -19,6 +19,9 @@ export async function updateSession(request: NextRequest) {
     return response;
   }
 
+  // Selector de perfiles de prueba (DEV_LOGIN=1) sobre Supabase: basta la cookie.
+  if (process.env.DEV_LOGIN === "1" && request.cookies.get("dev_user")) return response;
+
   const env = supabaseEnv();
   const supabase = createServerClient(
     env.NEXT_PUBLIC_SUPABASE_URL,

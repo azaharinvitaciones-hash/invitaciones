@@ -48,11 +48,15 @@ export function StorySection({ inv, content, tpl }: SectionProps) {
     <Section className="text-center">
       <H>{story.title ?? t.story}</H>
       {photo && (
-        <div className="relative mx-auto mt-10 aspect-[4/5] w-full max-w-sm overflow-hidden rounded-[2rem]">
-          <Image src={photo} alt="" fill sizes="(max-width: 640px) 90vw, 384px" className="object-cover" />
+        <div className="relative mx-auto mt-12 w-full max-w-sm">
+          {/* Marco desplazado con el acento de la plantilla */}
+          <span aria-hidden className="absolute inset-0 translate-x-3 translate-y-3 rounded-[2rem] border border-inv-accent" />
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] shadow-[0_30px_60px_-30px_rgba(0,0,0,0.45)]">
+            <Image src={photo} alt="" fill sizes="(max-width: 640px) 90vw, 384px" className="object-cover transition-transform duration-[1.5s] hover:scale-105" />
+          </div>
         </div>
       )}
-      <p className="mt-8 text-lg leading-relaxed text-pretty">{story.body}</p>
+      <p className="mt-10 text-lg leading-relaxed text-pretty">{story.body}</p>
     </Section>
   );
 }
@@ -137,23 +141,71 @@ export function ItinerarySection({ inv, content, tpl }: SectionProps) {
   );
 }
 
+function galleryUrls(inv: OpenInvitation): string[] {
+  const photos = inv.wedding.features.gallery ? inv.wedding.gallery : [];
+  return photos.map((p) => mediaUrl(p.path)).filter((u): u is string => Boolean(u));
+}
+
+/**
+ * Franja de foto a sangre (la primera de la galería) con los nombres y la fecha encima.
+ * Corta el ritmo entre secciones; solo aparece si hay galería con al menos 4 fotos.
+ */
+export function PhotoBand({ inv }: SectionProps) {
+  const urls = galleryUrls(inv);
+  if (urls.length < 4) return null;
+  const w = inv.wedding;
+  return (
+    <section aria-hidden className="relative h-[75svh] min-h-[26rem] overflow-hidden">
+      <Image src={urls[0]} alt="" fill sizes="100vw" className="object-cover" loading="lazy" />
+      <div className="absolute inset-0 bg-black/30" />
+      <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[var(--inv-bg)] to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[var(--inv-bg)] to-transparent" />
+      <Reveal className="relative flex h-full flex-col items-center justify-center px-6 text-center text-white">
+        <p className="inv-on-photo font-inv-script text-[clamp(3rem,14vw,6rem)] leading-none">{coupleTitle(w)}</p>
+        <p className="inv-on-photo mt-4 text-sm tracking-[0.4em] uppercase">{formatShortDate(w.event_at, w.timezone, inv.group.language)}</p>
+      </Reveal>
+    </section>
+  );
+}
+
 export function GallerySection({ inv, tpl }: SectionProps) {
   const t = getInvitationMessages(inv.group.language);
-  const photos = inv.wedding.features.gallery ? inv.wedding.gallery : [];
-  const urls = photos.map((p) => mediaUrl(p.path)).filter((u): u is string => Boolean(u));
+  const all = galleryUrls(inv);
+  // La primera foto ya se usó en la franja (PhotoBand) cuando hay suficientes.
+  const urls = all.length >= 4 ? all.slice(1) : all;
   if (!urls.length) return null;
   const H = tpl.SectionHeading;
+  // Mosaico en grupos de 4: una ancha, una vertical y dos cuadradas. El último grupo, si está
+  // incompleto, se reparte para no dejar huecos.
+  const shape = (i: number) => {
+    const pos = i % 4;
+    const groupSize = Math.min(4, urls.length - (i - pos));
+    if (pos === 0) return "col-span-2 aspect-[16/10]";
+    if (groupSize === 4) return pos === 1 ? "row-span-2 aspect-[1/2]" : "aspect-square";
+    if (groupSize === 3) return "aspect-square";
+    return "col-span-2 aspect-[16/10]";
+  };
   return (
-    <Section className="text-center">
-      <H>{t.gallery}</H>
-      <div className="mt-10 grid grid-cols-2 gap-3">
-        {urls.map((src, i) => (
-          <div key={src} className={`relative overflow-hidden rounded-2xl ${i % 3 === 0 ? "col-span-2 aspect-[3/2]" : "aspect-square"}`}>
-            <Image src={src} alt="" fill sizes="(max-width: 640px) 90vw, 576px" className="object-cover" loading="lazy" />
-          </div>
-        ))}
-      </div>
-    </Section>
+    <section className="relative px-4 py-20 sm:py-28">
+      <Reveal className="mx-auto max-w-2xl text-center">
+        <H>{t.gallery}</H>
+        <div className="mt-10 grid grid-flow-dense grid-cols-2 gap-3">
+          {urls.map((src, i) => (
+            <div key={src} className={`group relative overflow-hidden rounded-2xl shadow-[0_20px_40px_-25px_rgba(0,0,0,0.5)] ${shape(i)}`}>
+              <Image
+                src={src}
+                alt=""
+                fill
+                sizes="(max-width: 640px) 90vw, 672px"
+                className="object-cover transition-transform duration-[1.2s] ease-out group-hover:scale-110"
+                loading="lazy"
+              />
+              <span aria-hidden className="pointer-events-none absolute inset-2 rounded-xl border border-white/40 opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+            </div>
+          ))}
+        </div>
+      </Reveal>
+    </section>
   );
 }
 

@@ -28,8 +28,12 @@ export function Countdown({ target }: { target: string }) {
   return (
     <div className="grid grid-cols-4 gap-2 sm:gap-4" role="timer" aria-live="off">
       {items.map((item) => (
-        <div key={item.label} className="flex flex-col items-center">
-          <span className="font-inv-heading text-4xl tabular-nums sm:text-5xl">
+        <div
+          key={item.label}
+          className="relative flex flex-col items-center overflow-hidden rounded-2xl border border-inv-accent/40 bg-inv-paper/80 px-1 py-5 shadow-[0_18px_40px_-28px_rgba(0,0,0,0.5)] backdrop-blur-sm"
+        >
+          <span aria-hidden className="absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-inv-accent to-transparent" />
+          <span className="font-inv-heading text-4xl text-inv-accent-text tabular-nums sm:text-5xl">
             {item.value === undefined ? "–" : String(item.value).padStart(2, "0")}
           </span>
           <span className="mt-1 text-[0.7rem] tracking-[0.25em] text-inv-muted uppercase">{item.label}</span>

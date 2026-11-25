@@ -70,7 +70,7 @@ export function Experience({
         <MotionConfig reducedMotion="user">
           <AnimatePresence>{!opened && envelope}</AnimatePresence>
           {/* Oculto (no solo tapado) mientras el sobre está cerrado: así no compite como LCP. */}
-          <div inert={!opened} aria-hidden={!opened} className={opened ? undefined : "invisible"}>
+          <div inert={!opened} aria-hidden={!opened} className={opened ? "inv-opened" : "invisible"}>
             {children}
           </div>
           {musicSrc && (

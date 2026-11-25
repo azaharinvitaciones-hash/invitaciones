@@ -4,6 +4,8 @@ import { getInvitationMessages } from "@/i18n";
 import type { CoverProps, TemplateDefinition } from "../types";
 import { pinyon } from "./fonts";
 import { MarfilEnvelope } from "./envelope";
+import { mediaUrl } from "@/invitation/media";
+import { HeroImage, ScrollCue, rise } from "../photo";
 
 function Ornament({ className }: { className?: string }) {
   return (
@@ -33,6 +35,56 @@ function Cover({ inv, content, greeting, reserved }: CoverProps) {
   const lang = inv.group.language;
   const w = inv.wedding;
   const kicker = content.hero?.kicker ?? (lang === "en" ? (w.event_type === "boda" ? "We're getting married" : "My quinceañera") : w.event_type === "boda" ? "Nos casamos" : "Mis 15 años");
+  const photo = mediaUrl(content.hero?.photo);
+
+  if (photo) {
+    return (
+      <section className="relative">
+        {/* Foto a sangre con doble marco dorado y nombres en caligrafía */}
+        <div className="relative flex min-h-[100svh] items-end justify-center overflow-hidden px-6 pb-24 text-center text-white">
+          <HeroImage src={photo} />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/20 to-black/85" />
+          <span aria-hidden className="pointer-events-none absolute inset-4 border border-[#E9D3A8]/70 sm:inset-8" />
+          <span aria-hidden className="pointer-events-none absolute inset-6 border border-[#E9D3A8]/35 sm:inset-10" />
+          <p {...rise(0, "inv-on-photo absolute top-14 inset-x-0 text-xs tracking-[0.5em] uppercase")}>{kicker}</p>
+          <div className="relative max-w-lg">
+            <h1 {...rise(1, "inv-on-photo font-inv-script text-[clamp(4.2rem,20vw,8rem)] leading-[0.95]")}>
+              <span className="block">{w.partner_1_name}</span>
+              {w.partner_2_name && (
+                <>
+                  <span className="block font-inv-heading text-[0.4em] text-[#E9D3A8] italic">&amp;</span>
+                  <span className="block">{w.partner_2_name}</span>
+                </>
+              )}
+            </h1>
+            <div {...rise(2)}>
+              <Ornament className="mx-auto mt-6 w-44" />
+              <p className="inv-on-photo mt-5 font-inv-heading text-2xl tracking-[0.3em]">{formatDotDate(w.event_at, w.timezone)}</p>
+            </div>
+          </div>
+          <ScrollCue className="text-white" />
+        </div>
+
+        <div className="relative px-6 py-20 text-center">
+          <div className="mx-auto max-w-md">
+            <p className="text-sm tracking-wide text-inv-muted first-letter:uppercase">{formatLongDate(w.event_at, w.timezone, lang)}</p>
+            {content.hero?.subtitle && <p className="mt-4 font-inv-heading text-3xl italic text-balance">{content.hero.subtitle}</p>}
+            <div className="mx-auto mt-10 rounded-[2rem] border border-inv-accent/40 bg-inv-paper px-6 py-8 shadow-[0_30px_60px_-40px_rgba(80,60,30,0.5)]">
+              <p className="font-inv-script text-4xl text-inv-accent-text">{greeting}</p>
+              <p className="mt-3 text-sm tracking-wide text-inv-muted">{reserved}</p>
+              <a
+                href="#rsvp"
+                className="mt-8 inline-flex min-h-12 items-center rounded-full bg-inv-ink px-7 text-sm tracking-[0.2em] text-inv-paper uppercase shadow-lg transition hover:scale-[1.03]"
+              >
+                {t.skipToRsvp}
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="relative flex min-h-[100svh] items-center justify-center px-6 py-20 text-center">
       {/* Doble marco dorado */}

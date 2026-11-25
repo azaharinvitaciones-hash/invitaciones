@@ -176,6 +176,44 @@
   outline-offset: 3px;
 }
 
+/* Animaciones de portada: arrancan al abrir el sobre (.inv-opened lo pone <Experience>). */
+@keyframes inv-kenburns {
+  from { transform: scale(1.14) translate3d(0, 1.5%, 0); }
+  to { transform: scale(1) translate3d(0, 0, 0); }
+}
+@keyframes inv-rise {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes inv-bob {
+  0%, 100% { transform: translate(-50%, 0); opacity: 0.55; }
+  50% { transform: translate(-50%, 8px); opacity: 1; }
+}
+@keyframes inv-twinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+@keyframes inv-shimmer {
+  from { background-position: 200% 50%; }
+  to { background-position: -200% 50%; }
+}
+.inv-rise { opacity: 0; }
+.inv-opened .inv-rise { animation: inv-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.inv-opened .inv-kenburns { animation: inv-kenburns 16s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.inv-bob { animation: inv-bob 2.2s ease-in-out infinite; }
+.inv-twinkle { animation: inv-twinkle 3.2s ease-in-out infinite; }
+/* Texto con brillo metálico que recorre las letras (usa el acento de la plantilla). */
+.inv-shimmer {
+  background-image: linear-gradient(100deg, var(--inv-accent-text) 20%, #fff8e6 40%, var(--inv-accent-text) 60%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: inv-shimmer 7s linear infinite;
+}
+/* Sombra de lectura para texto sobre foto */
+.inv-on-photo { text-shadow: 0 2px 24px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.35); }
+
 @media (prefers-reduced-motion: reduce) {
   .inv-root *,
   .inv-root *::before,

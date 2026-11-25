@@ -5,7 +5,7 @@ import { BrandMark } from "@/components/shared/brand";
 import { getMessages } from "@/i18n";
 import { LoginForm } from "./login-form";
 import { DevLogin } from "./dev-login";
-import { usingLocalDb } from "@/lib/invitation/backend";
+import { devLoginEnabled } from "@/lib/invitation/backend";
 
 const t = getMessages();
 export const metadata: Metadata = { title: t.login.title };
@@ -42,7 +42,7 @@ async function LoginFormWithParams({ searchParams }: { searchParams: PageProps<"
           {error === "acceso" ? t.login.noAccess : t.login.linkError}
         </p>
       )}
-      {usingLocalDb ? <DevLogin next={next} /> : <LoginForm next={next} />}
+      {devLoginEnabled ? <DevLogin next={next} /> : <LoginForm next={next} />}
     </>
   );
 }

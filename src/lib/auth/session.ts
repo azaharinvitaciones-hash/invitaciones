@@ -3,7 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/lib/env";
-import { usingLocalDb } from "@/lib/invitation/backend";
+import { devLoginEnabled } from "@/lib/invitation/backend";
 import { withUser } from "@/lib/db";
 
 export type AppRole = "super_admin" | "staff" | "client";
@@ -20,15 +20,16 @@ export const DEV_USER_COOKIE = "dev_user";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function currentUserId(): Promise<string | null> {
+  // Selector de perfiles de prueba (base local o DEV_LOGIN=1).
+  if (devLoginEnabled) {
+    const id = (await cookies()).get(DEV_USER_COOKIE)?.value;
+    if (id && UUID_RE.test(id)) return id;
+  }
   if (isSupabaseConfigured) {
     const { createClient } = await import("@/lib/supabase/server");
     const supabase = await createClient();
     const { data } = await supabase.auth.getClaims();
     return (data?.claims?.sub as string | undefined) ?? null;
-  }
-  if (usingLocalDb) {
-    const id = (await cookies()).get(DEV_USER_COOKIE)?.value;
-    return id && UUID_RE.test(id) ? id : null;
   }
   return null;
 }

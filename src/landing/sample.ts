@@ -6,6 +6,25 @@ import type { OpenInvitation } from "@/invitation/types";
  */
 export const SAMPLE_TOKEN = "muestra";
 
+/**
+ * Fotos de demostración (Unsplash License, uso comercial libre) en /public/demo/parejas.
+ * Cada plantilla tiene una portada que combina con su estilo.
+ */
+const P = (name: string) => `/demo/parejas/${name}.jpg`;
+const HERO_BY_TEMPLATE: Record<string, string> = {
+  "sobre-marfil": P("tuxedo"),
+  "jardin-botanico": P("beso"),
+  "noche-dorada": P("baile"),
+  terracota: P("campo"),
+  mediterraneo: P("pasillo"),
+  "editorial-minimal": P("bn"),
+};
+const SAMPLE_GALLERY = ["colina", "campo2", "manos", "novia", "silueta", "ramo", "gris", "bosque"].map((n) => ({
+  path: P(n),
+  width: null,
+  height: null,
+}));
+
 export function sampleInvitation(templateCode: string, paletteKey: string | null = null): OpenInvitation {
   return {
     closed: false,
@@ -28,9 +47,10 @@ export function sampleInvitation(templateCode: string, paletteKey: string | null
       font_key: null,
       content: {
         es: {
-          hero: { subtitle: "Queremos celebrarlo contigo." },
+          hero: { subtitle: "Queremos celebrarlo contigo.", photo: HERO_BY_TEMPLATE[templateCode] ?? P("tuxedo") },
           story: {
             title: "Nuestra historia",
+            photo: P("gris"),
             body: "Nos conocimos en la boda de unos amigos y desde entonces no dejamos de bailar. Ahora queremos que bailes con nosotros.",
           },
           dress_code: { title: "Código de vestimenta", body: "Formal" },
@@ -50,7 +70,7 @@ export function sampleInvitation(templateCode: string, paletteKey: string | null
       rsvp_deadline: "2027-04-20T05:59:00.000Z",
       couple_contact_phone: null,
       privacy_notice_md: "Invitación de muestra con datos ficticios: no se guarda ni se envía ninguna información.",
-      features: { named_passes: true, menu_allergies: true, gallery: false, itinerary: false, photo_album: false, second_language: false },
+      features: { named_passes: true, menu_allergies: true, gallery: true, itinerary: false, photo_album: false, second_language: false },
       venues: [
         {
           kind: "ceremonia",
@@ -75,7 +95,7 @@ export function sampleInvitation(templateCode: string, paletteKey: string | null
           notes: null,
         },
       ],
-      gallery: [],
+      gallery: SAMPLE_GALLERY,
     },
     group: { display_name: "Familia Ejemplo", seats_allocated: 2, language: "es", table_name: null, guests: [] },
     rsvp: { status: "pendiente", attending_count: 0, message_to_couple: null, responded_at: null, can_edit: true },

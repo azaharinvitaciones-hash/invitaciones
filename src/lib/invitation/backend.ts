@@ -64,6 +64,12 @@ async function callLocal(call: GuestRpc): Promise<unknown> {
 export const usingLocalDb =
   !isSupabaseConfigured && (process.env.NODE_ENV !== "production" || process.env.ALLOW_LOCAL_DB === "1");
 
+/**
+ * Selector de perfiles en /login (sin enlace mágico). Siempre con la base local; con Supabase solo si DEV_LOGIN=1.
+ * SOLO PARA PRUEBAS: cualquiera que abra /login puede entrar como cualquier usuario.
+ */
+export const devLoginEnabled = usingLocalDb || process.env.DEV_LOGIN === "1";
+
 export async function guestRpc(call: GuestRpc): Promise<unknown> {
   if (isSupabaseConfigured) return callSupabase(call);
   if (usingLocalDb) return callLocal(call);

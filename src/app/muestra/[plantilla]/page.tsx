@@ -4,6 +4,10 @@ import { InvitationView } from "@/invitation/invitation-view";
 import { PROGRAMMED_TEMPLATES } from "@/invitation/templates/registry";
 import { SAMPLE_TOKEN, sampleInvitation } from "@/landing/sample";
 
+// Las muestras se prerenderizan por plantilla (generateStaticParams) y se cargan dentro de un iframe en la
+// landing, sin navegación cliente: no necesitan validación de navegación instantánea.
+export const instant = false;
+
 export const metadata: Metadata = { title: "Invitación de muestra", robots: { index: false, follow: false } };
 
 /** Invitación de muestra por plantilla. Se ve en la landing dentro de un celular. */

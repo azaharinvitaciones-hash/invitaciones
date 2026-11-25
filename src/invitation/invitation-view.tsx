@@ -12,6 +12,7 @@ import {
   GiftsSection,
   InvitationFooter,
   ItinerarySection,
+  PhotoBand,
   Section,
   StorySection,
   VenuesSection,
@@ -68,6 +69,7 @@ export function InvitationView({ token, inv, initiallyOpened = false }: { token:
           <tpl.Cover inv={inv} content={content} greeting={t.greeting(inv.group.display_name, seats)} reserved={t.reserved(seats)} />
           <CountdownSection {...props} />
           <StorySection {...props} />
+          <PhotoBand {...props} />
           <VenuesSection {...props} />
           <ItinerarySection {...props} />
           <GallerySection {...props} />

@@ -164,8 +164,8 @@ values (
   '2027-04-01 04:59:00+00', '2027-10-24 00:00:00+00', '+573005550000',
   '{
     "es": {
-      "hero": { "kicker": "Nos casamos", "title": "Valentina & Andrés", "subtitle": "Y queremos que estés con nosotros" },
-      "story": { "title": "Nuestra historia", "body": "Nos conocimos en un café de Usaquén un martes cualquiera. Siete años, dos mudanzas y un perro después, decidimos que queríamos celebrar con las personas que más queremos." },
+      "hero": { "kicker": "Nos casamos", "title": "Valentina & Andrés", "subtitle": "Y queremos que estés con nosotros", "photo": "/demo/parejas/tuxedo.jpg" },
+      "story": { "title": "Nuestra historia", "body": "Nos conocimos en un café de Usaquén un martes cualquiera. Siete años, dos mudanzas y un perro después, decidimos que queríamos celebrar con las personas que más queremos.", "photo": "/demo/parejas/gris.jpg" },
       "dress_code": { "title": "Código de vestimenta", "body": "Formal. Evita el blanco, por favor." },
       "gifts": {
         "title": "Mesa de regalos",
@@ -325,7 +325,7 @@ values (
   '2027-05-20 05:59:00+00', '2028-06-12 00:00:00+00',
   '{
     "es": {
-      "hero": { "kicker": "¡Nos casamos!", "title": "Mariana & Diego", "subtitle": "Entre bugambilias y jacarandas, queremos celebrarlo contigo." },
+      "hero": { "kicker": "¡Nos casamos!", "title": "Mariana & Diego", "subtitle": "Entre bugambilias y jacarandas, queremos celebrarlo contigo.", "photo": "/demo/parejas/beso.jpg" },
       "story": { "title": "Cómo empezó todo", "body": "Diego llegó tarde a una clase de cerámica en Coyoacán y le tocó compartir torno con Mariana. La pieza salió chueca; lo demás, perfecto." },
       "dress_code": { "title": "Código de vestimenta", "body": "Formal de jardín. Te sugerimos tacón ancho: habrá pasto." },
       "itinerary": [
@@ -349,7 +349,7 @@ values (
       "music": { "path": "/demo/musica-demo.wav", "title": "Pista de demostración" }
     },
     "en": {
-      "hero": { "kicker": "We''re getting married!", "title": "Mariana & Diego", "subtitle": "Among bougainvillea and jacarandas, we want to celebrate with you." },
+      "hero": { "kicker": "We''re getting married!", "title": "Mariana & Diego", "subtitle": "Among bougainvillea and jacarandas, we want to celebrate with you.", "photo": "/demo/parejas/beso.jpg" },
       "story": { "title": "How it all began", "body": "Diego showed up late to a pottery class in Coyoacán and had to share a wheel with Mariana. The bowl came out crooked; everything else was perfect." },
       "dress_code": { "title": "Dress code", "body": "Garden formal. Block heels recommended: there will be grass." },
       "itinerary": [
@@ -407,7 +407,7 @@ values (
   (select id from public.plans where code = 'control_total'),
   '{
     "es": {
-      "hero": { "kicker": "Nos casamos", "title": "Sofía & Mateo", "subtitle": "Así se vería tu invitación: con tus nombres, tu fecha y tu historia." },
+      "hero": { "kicker": "Nos casamos", "title": "Sofía & Mateo", "subtitle": "Así se vería tu invitación: con tus nombres, tu fecha y tu historia.", "photo": "/demo/parejas/campo2.jpg" },
       "story": { "body": "Aquí va la historia de ustedes. La escribimos juntos en la reunión de diseño." },
       "dress_code": { "body": "Formal" },
       "gifts": { "body": "Aquí van los enlaces a tu mesa de regalos o tus datos bancarios." },
