@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
  */
 export function LazyFrame({ src, title, className, decorative = false }: { src: string; title: string; className?: string; decorative?: boolean }) {
   const [ready, setReady] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     if ("requestIdleCallback" in window) {
       const id = window.requestIdleCallback(() => setReady(true), { timeout: 2500 });
@@ -21,7 +22,9 @@ export function LazyFrame({ src, title, className, decorative = false }: { src: 
       title={title}
       src={ready ? src : undefined}
       loading="lazy"
-      className={className}
+      onLoad={() => ready && setLoaded(true)}
+      aria-busy={!loaded}
+      className={`${className ?? ""} transition-opacity duration-500 ${loaded ? "" : "lp-frame-loading"}`}
       {...(decorative ? { tabIndex: -1, "aria-hidden": true } : {})}
     />
   );

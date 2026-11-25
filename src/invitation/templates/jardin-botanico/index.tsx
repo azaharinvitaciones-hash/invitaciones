@@ -11,7 +11,7 @@ import { HeroImage, rise } from "../photo";
 function SectionHeading({ children, id, kicker }: { children: ReactNode; id?: string; kicker?: string }) {
   return (
     <div className="flex flex-col items-center gap-3 text-center">
-      <LeafDivider className="w-28" />
+      <LeafDivider className="inv-orn w-28" />
       {kicker && <p className="text-xs tracking-[0.35em] text-inv-muted uppercase">{kicker}</p>}
       <h2 id={id} className="font-inv-heading text-4xl italic sm:text-5xl">
         {children}

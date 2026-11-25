@@ -5,7 +5,6 @@
 export const landing = {
   nav: { demo: "Demo", styles: "Estilos", plans: "Paquetes", faq: "Preguntas", cta: "Ver mi demo" },
   hero: {
-    kicker: "Invitaciones digitales de boda",
     title: "Tu invitación hecha por nosotros. Tus confirmaciones, resueltas por WhatsApp.",
     lead:
       "Elige el diseño y en 72 horas tienes tu invitación con tus nombres. Nosotros la enviamos, recordamos a quien no ha respondido y te entregamos la lista final para el salón. Estés donde estés.",
@@ -31,7 +30,8 @@ export const landing = {
     ],
     unread: "chats sin leer",
     after: "Con nosotros",
-    afterTitle: "98 de 150 invitados confirmados",
+    afterCount: 98,
+    afterTitle: "de 150 invitados confirmados",
     afterBody: "Con nombre, menú y acompañantes. Al día, sin perseguir a nadie.",
   },
   calculator: {

@@ -66,7 +66,7 @@ const heading =
         <h2 id={id} className={`font-inv-heading text-4xl sm:text-5xl ${extra}`}>
           {children}
         </h2>
-        <Orn className="w-32" />
+        <Orn className="inv-orn w-32" />
       </div>
     );
   };
@@ -110,7 +110,7 @@ function NocheCover({ inv, content, greeting, reserved }: CoverProps) {
       <div className="relative max-w-lg [filter:drop-shadow(0_2px_14px_rgb(0_0_0/0.45))]">
         <p {...rise(0, "text-xs tracking-[0.5em] text-inv-accent-text uppercase")}>{content.hero?.kicker ?? kickerFor(lang, w.event_type)}</p>
         <Names
-          {...rise(1, "inv-shimmer mt-8 font-inv-heading text-[clamp(3.6rem,17vw,7rem)] leading-[1.02] italic")}
+          {...rise(1, "inv-foil mt-8 font-inv-heading text-[clamp(3.6rem,17vw,7rem)] leading-[1.02] italic")}
           p1={w.partner_1_name}
           p2={w.partner_2_name}
         />
@@ -313,9 +313,9 @@ export const noche: TemplateDefinition = {
       accentText: "#E2C48A",
       seal: "#C9A45C",
       sealInk: "#141B2D",
-      env: "#232D46",
-      envFront: "#1E2840",
-      envFlap: "#28334E",
+      env: "#2E3A5C",
+      envFront: "#2A3554",
+      envFlap: "#36446A",
     },
   },
   fontClassName: bodoni.variable,

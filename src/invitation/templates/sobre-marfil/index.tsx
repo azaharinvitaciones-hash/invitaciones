@@ -25,7 +25,7 @@ function SectionHeading({ children, id, kicker }: { children: ReactNode; id?: st
       <h2 id={id} className="font-inv-heading text-4xl font-medium tracking-wide sm:text-5xl">
         {children}
       </h2>
-      <Ornament className="w-36" />
+      <Ornament className="inv-orn w-36" />
     </div>
   );
 }

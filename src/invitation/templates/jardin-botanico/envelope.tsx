@@ -27,7 +27,7 @@ export function JardinEnvelope({ recipient, monogram, title }: EnvelopeProps) {
     <m.div
       className="inv-paper fixed inset-0 z-50 flex flex-col items-center justify-center gap-10 overflow-hidden px-6"
       exit={{ opacity: 0, y: "6%" }}
-      transition={{ duration: 0.8, ease }}
+      transition={{ duration: 0.4, ease }}
     >
       <Sprig className="pointer-events-none absolute -top-6 -left-10 w-48 rotate-[200deg] opacity-80" />
       <Sprig className="pointer-events-none absolute -right-10 -bottom-6 w-52 opacity-80" />
@@ -83,7 +83,7 @@ export function JardinEnvelope({ recipient, monogram, title }: EnvelopeProps) {
 
       <m.p
         className="text-xs tracking-[0.4em] text-inv-muted uppercase"
-        animate={opening ? { opacity: 0 } : { opacity: [0.45, 1, 0.45] }}
+        animate={opening ? { opacity: 0 } : reduce ? { opacity: 1 } : { opacity: [0.45, 1, 0.45] }}
         transition={opening ? { duration: 0.2 } : { duration: 2.4, repeat: Infinity }}
       >
         {t.tapToOpen}

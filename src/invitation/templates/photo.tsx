@@ -26,7 +26,7 @@ export function HeroImage({ src, className, imgClassName }: { src: string; class
 
 /** Props para que un elemento entre con fade + subida, escalonado por índice. */
 export function rise(i: number, className = ""): { className: string; style: CSSProperties } {
-  return { className: `inv-rise ${className}`, style: { animationDelay: `${0.2 + i * 0.16}s` } };
+  return { className: `inv-rise ${className}`, style: { animationDelay: `${0.5 + i * 0.16}s` } };
 }
 
 /** Indicador "desliza" al pie de una portada a pantalla completa. */

@@ -4,7 +4,10 @@ import { InvitationView } from "@/invitation/invitation-view";
 import { PROGRAMMED_TEMPLATES } from "@/invitation/templates/registry";
 import { SAMPLE_TOKEN, sampleInvitation } from "@/landing/sample";
 
-export const metadata: Metadata = { title: "Invitación de muestra", robots: { index: false, follow: false } };
+// Igual que /muestra/[plantilla]: se carga en un iframe, sin navegación cliente.
+export const instant = false;
+
+export const metadata: Metadata ={ title: "Invitación de muestra", robots: { index: false, follow: false } };
 
 export function generateStaticParams() {
   return PROGRAMMED_TEMPLATES.map((plantilla) => ({ plantilla }));

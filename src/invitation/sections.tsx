@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import { getInvitationMessages, getMessages } from "@/i18n";
 import { formatLongDate, formatShortDate, formatTime, timeZoneLabel } from "./format";
@@ -76,7 +77,7 @@ export function VenuesSection({ inv, content, tpl }: SectionProps) {
         {venues.map((v, i) => (
           <article key={`${v.kind}-${i}`} className="space-y-3">
             <p className="text-xs tracking-[0.3em] text-inv-accent-text uppercase">{t.venues.kinds[v.kind]}</p>
-            {v.starts_at && <p className="font-inv-heading text-4xl">{formatTime(v.starts_at, timezone, lang)}</p>}
+            {v.starts_at && <p className="inv-nums font-inv-heading text-4xl">{formatTime(v.starts_at, timezone, lang)}</p>}
             <h3 className="font-inv-heading text-2xl">{v.name}</h3>
             {v.address && <p className="text-inv-muted">{v.address}</p>}
             {v.notes && <p className="text-sm text-inv-muted">{v.notes}</p>}
@@ -131,7 +132,7 @@ export function ItinerarySection({ inv, content, tpl }: SectionProps) {
         {content.itinerary.map((item, i) => (
           <li key={i} className="relative">
             <span aria-hidden className="absolute top-2 -left-[2.32rem] size-3 rounded-full border border-inv-accent bg-inv-bg" />
-            <p className="font-inv-heading text-2xl">{item.time}</p>
+            <p className="inv-nums font-inv-heading text-2xl">{item.time}</p>
             <p className="font-medium">{item.title}</p>
             {item.description && <p className="text-sm text-inv-muted">{item.description}</p>}
           </li>
@@ -277,11 +278,11 @@ export function FaqSection({ inv, content, tpl }: SectionProps) {
           <details key={i} className="group py-5">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-medium">
               {f.q}
-              <span aria-hidden className="text-xl text-inv-accent-text transition-transform group-open:rotate-45">
-                +
+              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full border border-inv-accent/50 text-inv-accent-text transition-transform duration-300 group-open:rotate-45">
+                <Plus className="size-4" />
               </span>
             </summary>
-            <p className="mt-3 text-inv-muted">{f.a}</p>
+            <p className="pt-3 text-inv-muted">{f.a}</p>
           </details>
         ))}
       </div>

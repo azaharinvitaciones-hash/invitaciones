@@ -98,6 +98,16 @@ export function Experience({
 }
 
 function MusicIcon({ playing }: { playing: boolean }) {
+  if (playing) {
+    // Mientras suena: tres barras que se mueven (estado visible sin leer la etiqueta).
+    return (
+      <span aria-hidden className="inv-eq flex h-4 items-end gap-[3px]">
+        <span className="block h-full w-[3px] rounded-full bg-current" />
+        <span className="block h-full w-[3px] rounded-full bg-current" />
+        <span className="block h-full w-[3px] rounded-full bg-current" />
+      </span>
+    );
+  }
   return (
     <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
       <path d="M9 18V5l11-2v13" />
