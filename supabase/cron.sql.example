@@ -1,0 +1,18 @@
+-- =============================================================================
+-- Programador con pg_cron + pg_net (Supabase). Ejecutar una vez, reemplazando URL y secreto.
+-- Database → Extensions: activar pg_cron y pg_net.
+-- =============================================================================
+select cron.schedule(
+  'invitaciones-tick',
+  '*/5 * * * *',
+  $$
+  select net.http_post(
+    url := 'https://TU-DOMINIO/api/cron/tick',
+    headers := jsonb_build_object('Authorization', 'Bearer TU_CRON_SECRET', 'Content-Type', 'application/json'),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 55000
+  );
+  $$
+);
+
+-- Para quitarlo:  select cron.unschedule('invitaciones-tick');
