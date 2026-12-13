@@ -87,7 +87,7 @@ export const landing = {
   pricing: {
     title: "Elige cuánto quieres delegar",
     lead: "Pago único en dólares. Sin mensualidades, sin costo por invitado ni por envío. Atendemos parejas de toda Latinoamérica y de Estados Unidos.",
-    featured: "Más elegido",
+    featured: "Recomendado",
     approx: (amount: string) => `≈ ${amount}`,
     approxNote: "Equivalente aproximado; el cobro es en dólares.",
     currency: "Ver equivalente en",

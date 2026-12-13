@@ -3,17 +3,17 @@ import { Document, Page, StyleSheet, Text, View, renderToBuffer } from "@react-p
 import type { FinalList } from "./final-list";
 
 const s = StyleSheet.create({
-  page: { padding: 36, fontSize: 9.5, fontFamily: "Helvetica", color: "#2E2A24" },
+  page: { padding: 36, fontSize: 9.5, fontFamily: "Helvetica", color: "#2F3A2A" },
   h1: { fontSize: 20, fontFamily: "Times-Roman", marginBottom: 2 },
-  sub: { color: "#655C50", marginBottom: 14 },
+  sub: { color: "#5E6F55", marginBottom: 14 },
   h2: { fontSize: 12, fontFamily: "Helvetica-Bold", marginTop: 14, marginBottom: 6 },
   totals: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  card: { borderWidth: 1, borderColor: "#E2D8C6", borderRadius: 4, padding: 8, width: "31%" },
+  card: { borderWidth: 1, borderColor: "#E8DBBB", borderRadius: 4, padding: 8, width: "31%" },
   big: { fontSize: 18, fontFamily: "Helvetica-Bold" },
-  row: { flexDirection: "row", borderBottomWidth: 0.5, borderBottomColor: "#E5DED2", paddingVertical: 3 },
-  head: { flexDirection: "row", backgroundColor: "#F3ECE0", paddingVertical: 4, fontFamily: "Helvetica-Bold" },
+  row: { flexDirection: "row", borderBottomWidth: 0.5, borderBottomColor: "#E8DBBB", paddingVertical: 3 },
+  head: { flexDirection: "row", backgroundColor: "#F7F2EA", paddingVertical: 4, fontFamily: "Helvetica-Bold" },
   cell: { paddingHorizontal: 3 },
-  footer: { position: "absolute", bottom: 18, left: 36, right: 36, fontSize: 8, color: "#8C8273", flexDirection: "row", justifyContent: "space-between" },
+  footer: { position: "absolute", bottom: 18, left: 36, right: 36, fontSize: 8, color: "#5E6F55", flexDirection: "row", justifyContent: "space-between" },
 });
 
 type Col<T> = { label: string; width: string; get: (r: T) => string };

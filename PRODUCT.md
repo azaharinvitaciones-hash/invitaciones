@@ -29,12 +29,13 @@ Sales happen entirely over WhatsApp (every CTA opens a chat with `NEXT_PUBLIC_SA
 - Next.js 16 App Router, Tailwind 4, shadcn/ui, framer-motion (LazyMotion `m`), Supabase or local PGlite.
 - Six programmed invitation templates: sobre-marfil, jardin-botanico, noche, terracota, mediterraneo, editorial.
 - Landing copy lives in `src/landing/copy.ts`; Spanish, tuteo, no emojis outside chat mockups.
-- Brand name is provisional: "Invitaciones". Do not invent a name or logo.
+- Brand: **Azahar** · Invitaciones de boda (brand manual v1.0, Dec 2026). Logo, monogram, seal, flower, laurel, filete and pattern live in `src/components/shared/brand.tsx` (geometry in `brand-geometry.ts`). Never redraw or retype the logo.
 
 ## Brand Commitments
 
-- Identity to preserve and elevate: ivory paper, warm ink, old gold; Cormorant Garamond headings, Inter body.
-- Tone: direct, warm, confident. Urgency only through real deadlines, never fake scarcity.
+- Azahar manual is binding: palette Bosque #2F3A2A, Salvia #5E6F55, Oro azahar #B08D4A (never small text), Champaña #E8DBBB, Crema #F7F2EA, Marfil #FBF8F2; Cormorant Garamond for titles, Pinyon Script only for couple names and initials, Inter for text. Graphic elements always in gold, one or two per piece.
+- Brand phrase: «El sí más bonito empieza con una invitación.» Promise: «Invitaciones que se ven hermosas y se confirman solas.»
+- Tone (manual): cálida, clara, con chispa; tuteo, como una amiga que sabe de bodas. Direct, warm, confident. Urgency only through real deadlines, never fake scarcity.
 
 ## Evidence on Hand
 

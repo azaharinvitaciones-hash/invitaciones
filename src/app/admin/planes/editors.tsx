@@ -52,7 +52,7 @@ export function PlanEditor({ plan }: { plan: PlanRow }) {
           <input type="checkbox" checked={p.is_active} onChange={(e) => setP({ ...p, is_active: e.target.checked })} /> Activo
         </label>
         <label className="flex items-center gap-2">
-          <input type="checkbox" checked={p.is_featured} onChange={(e) => setP({ ...p, is_featured: e.target.checked })} /> «Más elegido»
+          <input type="checkbox" checked={p.is_featured} onChange={(e) => setP({ ...p, is_featured: e.target.checked })} /> «Recomendado»
         </label>
       </div>
       <fieldset className="grid gap-1 text-sm sm:grid-cols-2">

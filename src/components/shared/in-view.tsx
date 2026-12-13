@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState, type ComponentPropsWithoutRef, type ElementType } from "react";
 
-type State = "wait" | "in" | undefined;
+/**
+ * wait: fuera de pantalla, esperando para animar · in: entró después de esperar (anima)
+ * shown: ya estaba en pantalla al hidratar (p. ej. al llegar con /#paquetes): se queda quieto, sin repetir la entrada.
+ */
+type State = "wait" | "in" | "shown" | undefined;
 
 /** Observa un elemento una sola vez. Sin JS no hay atributo y todo queda visible. */
 export function useInView<T extends Element>(margin = "0px 0px -15% 0px") {
@@ -14,7 +18,8 @@ export function useInView<T extends Element>(margin = "0px 0px -15% 0px") {
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
-          setState("in");
+          // Solo anima lo que pasó por "wait": lo visible desde el principio no se esconde para volver a entrar.
+          setState((s) => (s === "wait" ? "in" : "shown"));
           io.disconnect();
         } else {
           setState((s) => s ?? "wait");

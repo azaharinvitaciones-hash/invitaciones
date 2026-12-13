@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { landing as t } from "./copy";
 import { salesLink } from "./whatsapp";
 import { LazyFrame } from "./lazy-frame";
+import { Filete } from "@/components/shared/brand";
 import type { LandingAddon, LandingCountry, LandingPlan, LandingTemplate } from "./data";
 
 const usd = (n: number) => `US$${n.toLocaleString("es", { maximumFractionDigits: 0 })}`;
@@ -24,17 +25,17 @@ export function Calculator() {
   const shownSeats = useTween(seats);
   const shownMoney = useTween(money);
   const field =
-    "nums h-12 w-full rounded-xl border border-input bg-card px-4 text-lg transition-colors hover:border-gold/60 focus-visible:border-gold";
+    "nums h-12 w-full rounded-sm border border-input bg-card px-4 text-lg transition-colors hover:border-gold/60 focus-visible:border-gold";
   return (
     <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
       <div className="space-y-6">
         <label className="block space-y-2">
           <span className="text-sm text-muted-foreground">{t.calculator.guests}</span>
-          <input type="number" inputMode="numeric" min={10} max={2000} value={guests} onChange={(e) => setGuests(Math.max(0, Number(e.target.value)))} className={field} />
+          <input type="number" inputMode="numeric" min={10} max={2000} value={guests} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setGuests(Math.max(0, Number(e.target.value)))} className={field} />
         </label>
         <label className="block space-y-2">
           <span className="text-sm text-muted-foreground">{t.calculator.cost}</span>
-          <input type="number" inputMode="numeric" min={1} max={1000} value={cost} onChange={(e) => setCost(Math.max(0, Number(e.target.value)))} className={field} />
+          <input type="number" inputMode="numeric" min={1} max={1000} value={cost} onFocus={(e) => e.currentTarget.select()} onChange={(e) => setCost(Math.max(0, Number(e.target.value)))} className={field} />
         </label>
         <label className="block space-y-3">
           <span className="flex items-baseline justify-between text-sm text-muted-foreground">
@@ -52,28 +53,28 @@ export function Calculator() {
           />
         </label>
       </div>
-      <div className="relative overflow-hidden rounded-[2rem] bg-primary p-8 text-center text-primary-foreground sm:p-10" aria-live="polite">
-        <div aria-hidden className="inv-paper absolute inset-0 opacity-40 mix-blend-soft-light" style={{ ["--inv-bg" as string]: "transparent" }} />
+      <div className="relative isolate overflow-hidden rounded-md bg-bosque px-6 py-8 text-center text-crema shadow-[0_40px_80px_-45px_rgb(31_39_28/0.8)] sm:p-10" aria-live="polite">
+        <div aria-hidden className="az-pattern absolute inset-0 -z-10 opacity-[0.14]" />
         <div className="relative space-y-6">
           <p>
             <span className="nums block font-heading text-7xl leading-none sm:text-8xl">{shownSeats}</span>
-            <span className="mt-2 block text-primary-foreground/75">{t.calculator.seats}</span>
+            <span className="mt-2 block text-crema/80">{t.calculator.seats}</span>
           </p>
-          <div aria-hidden className="mx-auto h-px w-16 bg-gold" />
+          <Filete className="mx-auto w-36 text-[0.85rem]" />
           <p>
-            <span className="nums block font-heading text-5xl leading-none text-gold sm:text-6xl">{usd(shownMoney)}</span>
-            <span className="mt-2 block text-primary-foreground/75">{t.calculator.money}</span>
+            <span className="nums block font-heading text-5xl leading-none text-champana sm:text-6xl">{usd(shownMoney)}</span>
+            <span className="mt-2 block text-crema/80">{t.calculator.money}</span>
           </p>
           <a
             href={salesLink(t.whatsappMessage)}
             target="_blank"
             rel="noopener noreferrer"
-            className="group mx-auto inline-flex min-h-12 items-center gap-2 rounded-full bg-primary-foreground px-6 text-primary transition-colors hover:bg-gold hover:text-primary"
+            className="group mx-auto inline-flex min-h-12 items-center gap-2 rounded-sm bg-champana px-6 text-bosque transition-colors hover:bg-crema"
           >
             {t.calculator.cta}
             <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
           </a>
-          <p className="text-xs text-primary-foreground/65">{t.calculator.note}</p>
+          <p className="text-xs text-crema/70">{t.calculator.note}</p>
         </div>
       </div>
     </div>
@@ -86,10 +87,18 @@ export function Calculator() {
 export function DemoShowcase({ templates }: { templates: LandingTemplate[] }) {
   const [code, setCode] = useState(templates[0]?.code ?? "sobre-marfil");
   return (
-    <div className="grid items-center gap-12 lg:grid-cols-[400px_1fr] lg:gap-16">
-      <div className="mx-auto w-[360px] max-w-full">
-        <div className="overflow-hidden rounded-[2.75rem] border-[10px] border-foreground bg-card shadow-[0_40px_80px_-30px_rgba(60,40,20,0.45)]">
-          <LazyFrame key={code} title="Invitación de muestra" src={`/muestra/${code}`} className="h-[min(680px,76svh)] w-full" />
+    <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-[400px_1fr] lg:gap-16">
+      <div className="mx-auto w-[min(330px,100%)] min-w-0 lg:w-[360px]">
+        <div className="relative overflow-hidden rounded-[2.5rem] border-[9px] border-[#1C2319] bg-card shadow-[0_40px_80px_-30px_rgb(31_39_28/0.5)] lg:rounded-[2.75rem] lg:border-[10px]">
+          <LazyFrame key={code} title="Invitación de muestra" src={`/muestra/${code}`} className="h-[min(600px,64svh)] w-full lg:h-[min(680px,76svh)]" />
+          {/* En pantallas táctiles, un iframe del tamaño de la pantalla atrapa el dedo al hacer scroll.
+              Ahí la muestra se abre entera (como la verá el invitado) con un toque. */}
+          <a
+            href={`/muestra/${code}`}
+            target="_blank"
+            aria-label={`${t.demo.open}: ${templates.find((x) => x.code === code)?.name ?? ""}`}
+            className="absolute inset-0 hidden pointer-coarse:block"
+          />
         </div>
         <div className="mt-5 flex flex-wrap justify-center gap-2" role="group" aria-label="Estilo de la muestra">
           {templates.map((tp) => (
@@ -99,7 +108,7 @@ export function DemoShowcase({ templates }: { templates: LandingTemplate[] }) {
               aria-pressed={code === tp.code}
               onClick={() => setCode(tp.code)}
               className={cn(
-                "min-h-10 rounded-full border px-4 text-sm transition-[background-color,color,border-color] duration-200",
+                "min-h-11 rounded-sm border px-4 text-sm transition-[background-color,color,border-color] duration-200",
                 code === tp.code ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary/50",
               )}
             >
@@ -108,7 +117,7 @@ export function DemoShowcase({ templates }: { templates: LandingTemplate[] }) {
           ))}
         </div>
         <p className="mt-3 text-center text-sm">
-          <a href={`/muestra/${code}`} target="_blank" className="inline-flex min-h-10 items-center gap-1.5 underline decoration-gold underline-offset-4 hover:decoration-2">
+          <a href={`/muestra/${code}`} target="_blank" className="inline-flex min-h-11 items-center gap-1.5 underline decoration-gold underline-offset-4 hover:decoration-2">
             {t.demo.open}
             <ArrowUpRight className="size-4" aria-hidden />
           </a>
@@ -125,7 +134,7 @@ function PanelMock() {
   const [ref, state] = useInView<HTMLDivElement>("0px 0px -25% 0px");
   const [live, setLive] = useState(false);
   useEffect(() => {
-    if (state !== "in") return;
+    if (state !== "in" && state !== "shown") return;
     const id = setTimeout(() => setLive(true), 1600);
     return () => clearTimeout(id);
   }, [state]);
@@ -145,7 +154,7 @@ function PanelMock() {
     { name: "Carla y Luis", status: "No asistirá", tone: "bg-destructive/10 text-destructive" },
   ];
   return (
-    <div ref={ref} data-inview={state} className="rounded-[2rem] border bg-card p-6 shadow-[0_40px_80px_-40px_rgba(60,40,20,0.35)] sm:p-8" aria-label={t.demo.panelTitle}>
+    <div ref={ref} data-inview={state} className="rounded-md border bg-card p-6 shadow-[0_40px_80px_-44px_rgb(31_39_28/0.45)] sm:p-8" aria-label={t.demo.panelTitle}>
       <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
         <span className="flex items-center gap-2">
           <span className="relative flex size-2">
@@ -163,7 +172,7 @@ function PanelMock() {
         <span className="text-2xl text-muted-foreground"> / 150</span>
       </p>
       <p className="mt-1 text-sm text-muted-foreground">{p.people}</p>
-      <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-muted">
+      <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted">
         <div
           className="lp-bar h-full w-full rounded-full bg-gold transition-transform"
           style={{ transform: state === "wait" ? undefined : `scaleX(${live ? 0.667 : 0.653})` }}
@@ -171,7 +180,7 @@ function PanelMock() {
       </div>
       <div className="mt-6 grid grid-cols-3 gap-2 text-center sm:gap-3">
         {stats.map((s) => (
-          <div key={s.label} className={cn("rounded-2xl px-2 py-3", s.tone)}>
+          <div key={s.label} className={cn("rounded-sm px-2 py-3", s.tone)}>
             <p className="nums font-heading text-3xl">
               <span key={s.n} className="inv-tick">
                 {s.n}
@@ -181,7 +190,7 @@ function PanelMock() {
           </div>
         ))}
       </div>
-      <ul className="mt-6 divide-y rounded-2xl border">
+      <ul className="mt-6 divide-y rounded-sm border">
         {rows.map((r) => (
           <li key={r.name} className={cn("flex items-center justify-between gap-3 px-4 py-3 text-sm transition-colors duration-700", "fresh" in r && r.fresh && "bg-success/6")}>
             <span>{r.name}</span>
@@ -195,7 +204,7 @@ function PanelMock() {
         href={salesLink(t.whatsappMessage)}
         target="_blank"
         rel="noopener noreferrer"
-        className="group mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-primary-foreground transition-colors hover:bg-primary/90"
+        className="group mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-sm bg-primary px-6 text-primary-foreground transition-colors hover:bg-primary/90"
       >
         {t.demo.cta}
         <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden />
@@ -238,12 +247,14 @@ export function Pricing({ plans, addons, countries }: { plans: LandingPlan[]; ad
       ? new Intl.NumberFormat("es", { style: "currency", currency: country.currency, maximumFractionDigits: 0 }).format(usdAmount * country.usd_rate)
       : null;
   const [compare, setCompare] = useState(false);
+  // El sello «Recomendado» se estampa cuando los paquetes entran en pantalla.
+  const [gridRef, gridState] = useInView<HTMLDivElement>("0px 0px -20% 0px");
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-center gap-2 text-sm">
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm">
         <label htmlFor="currency">{t.pricing.currency}</label>
-        <select id="currency" value={code} onChange={(e) => setManual(e.target.value)} className="h-10 rounded-full border bg-card px-4">
+        <select id="currency" value={code} onChange={(e) => setManual(e.target.value)} className="h-11 max-w-full rounded-sm border bg-card px-4 text-base sm:h-10 sm:text-sm">
           <option value="">USD</option>
           {countries.map((c) => (
             <option key={c.country_code} value={c.country_code}>
@@ -253,35 +264,35 @@ export function Pricing({ plans, addons, countries }: { plans: LandingPlan[]; ad
         </select>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div ref={gridRef} data-inview={gridState} className="grid gap-5 lg:grid-cols-3">
         {plans.map((p) => (
           <article
             key={p.code}
             className={cn(
-              "relative flex flex-col rounded-[2rem] border p-7 sm:p-8",
+              "relative isolate flex flex-col overflow-visible rounded-md border p-6 sm:p-8",
               p.is_featured
-                ? "border-primary bg-primary text-primary-foreground shadow-[0_40px_80px_-35px_rgba(60,40,20,0.6)] lg:-my-4 lg:py-12"
+                ? "border-bosque bg-bosque text-crema shadow-[0_44px_80px_-40px_rgb(31_39_28/0.85)] max-lg:order-first max-lg:pt-9 lg:-my-4 lg:py-12"
                 : "bg-card",
             )}
           >
             {p.is_featured && (
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gold px-4 py-1 text-xs font-medium text-primary">{t.pricing.featured}</span>
+              <span className="az-stamp absolute -top-3 left-1/2 -translate-x-1/2 rounded-sm border border-oro bg-champana px-4 py-1 text-xs font-medium tracking-[0.18em] text-bosque uppercase">{t.pricing.featured}</span>
             )}
             <h3 className="font-heading text-3xl">{p.name}</h3>
-            <p className={cn("mt-1 min-h-12 text-sm", p.is_featured ? "text-primary-foreground/75" : "text-muted-foreground")}>{p.description}</p>
-            <p className="nums mt-4 font-heading text-6xl">{usd(p.price_usd)}</p>
-            <p className={cn("nums h-5 text-sm", p.is_featured ? "text-primary-foreground/75" : "text-muted-foreground")}>
+            <p className={cn("mt-1 min-h-12 text-sm", p.is_featured ? "text-crema/80" : "text-muted-foreground")}>{p.description}</p>
+            <p className="nums mt-4 font-heading text-[3.25rem] leading-tight sm:text-6xl">{usd(p.price_usd)}</p>
+            <p className={cn("nums h-5 text-sm", p.is_featured ? "text-crema/80" : "text-muted-foreground")}>
               {approx(p.price_usd) && t.pricing.approx(approx(p.price_usd)!)}
             </p>
             <ul className="mt-6 flex-1 space-y-2.5 text-sm">
               {t.pricing.rows.slice(0, 7).map((row) => {
                 const v = cell(row.key, p);
                 return (
-                  <li key={row.key} className={cn("flex gap-2.5", v === false && (p.is_featured ? "text-primary-foreground/70 line-through" : "text-muted-foreground line-through"))}>
+                  <li key={row.key} className={cn("flex gap-2.5", v === false && (p.is_featured ? "text-crema/65 line-through" : "text-muted-foreground line-through"))}>
                     {v === false ? (
                       <Minus className="mt-0.5 size-4 shrink-0" aria-label="No incluido" />
                     ) : (
-                      <Check className={cn("mt-0.5 size-4 shrink-0", p.is_featured ? "text-gold" : "text-gold-text")} aria-hidden />
+                      <Check className={cn("mt-0.5 size-4 shrink-0", p.is_featured ? "text-champana" : "text-gold-text")} aria-hidden />
                     )}
                     <span>
                       {row.label}
@@ -296,8 +307,8 @@ export function Pricing({ plans, addons, countries }: { plans: LandingPlan[]; ad
               target="_blank"
               rel="noopener noreferrer"
               className={cn(
-                "mt-8 inline-flex min-h-12 items-center justify-center rounded-full px-6 transition-colors duration-200",
-                p.is_featured ? "bg-gold text-primary hover:bg-primary-foreground" : "border border-primary/30 hover:border-primary hover:bg-primary hover:text-primary-foreground",
+                "mt-8 inline-flex min-h-12 items-center justify-center rounded-sm px-6 transition-colors duration-200",
+                p.is_featured ? "bg-champana text-bosque hover:bg-crema" : "border border-primary/30 hover:border-primary hover:bg-primary hover:text-primary-foreground",
               )}
             >
               {t.pricing.choose(p.name)}
@@ -323,29 +334,34 @@ export function Pricing({ plans, addons, countries }: { plans: LandingPlan[]; ad
         </button>
       </div>
       {compare && (
-        <div id="compare-table" className="lp-enter overflow-x-auto rounded-2xl border bg-card" style={{ ["--i" as string]: -4 }}>
-          <table className="w-full min-w-[640px] text-sm">
+        <div id="compare-table" className="lp-enter rounded-md border bg-card sm:overflow-x-auto" style={{ ["--i" as string]: -4 }}>
+          {/* En el celular cada función ocupa una fila a lo ancho con los tres paquetes debajo, y los nombres de
+              los paquetes quedan fijos bajo el encabezado: se lee de arriba abajo, sin deslizar de lado.
+              Los roles ARIA conservan la tabla para lectores de pantalla aunque cambie el display. */}
+          <table role="table" className="w-full text-sm max-sm:block">
             <caption className="sr-only">{t.pricing.compare}</caption>
-            <thead>
-              <tr className="border-b">
-                <th className="px-4 py-3 text-left font-medium">
+            <thead role="rowgroup" className="max-sm:sticky max-sm:top-[4.25rem] max-sm:z-10 max-sm:block max-sm:rounded-t-md max-sm:bg-card">
+              <tr role="row" className="border-b max-sm:grid max-sm:grid-cols-3">
+                <th role="columnheader" className="px-4 py-3 text-left font-medium max-sm:sr-only">
                   <span className="sr-only">Función</span>
                 </th>
                 {plans.map((p) => (
-                  <th key={p.code} className="px-4 py-3 font-heading text-xl font-normal">
+                  <th key={p.code} role="columnheader" className="px-2 py-3 font-heading text-lg leading-tight font-normal sm:px-4 sm:text-xl">
                     {p.name}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup" className="max-sm:block">
               {t.pricing.rows.map((row) => (
-                <tr key={row.key} className="border-b transition-colors last:border-0 hover:bg-muted/50">
-                  <th scope="row" className="px-4 py-3 text-left font-normal">{row.label}</th>
+                <tr key={row.key} role="row" className="border-b transition-colors last:border-0 hover:bg-muted/50 max-sm:grid max-sm:grid-cols-3">
+                  <th role="rowheader" scope="row" className="px-4 py-3 text-left font-normal max-sm:col-span-3 max-sm:pb-1">
+                    {row.label}
+                  </th>
                   {plans.map((p) => {
                     const v = cell(row.key, p);
                     return (
-                      <td key={p.code} className="px-4 py-3 text-center">
+                      <td key={p.code} role="cell" className="px-2 py-3 text-center max-sm:pt-1 max-sm:text-muted-foreground sm:px-4">
                         {v === true ? (
                           <Check className="mx-auto size-4 text-gold-text" aria-label="Incluido" />
                         ) : v === false ? (
@@ -420,7 +436,7 @@ export function WeddingDateTool() {
             setDate(e.target.value);
             setPlan(planFor(e.target.value));
           }}
-          className="nums h-14 w-full rounded-xl border border-input bg-card px-4 text-center text-lg transition-colors hover:border-gold/60 focus-visible:border-gold"
+          className="nums block h-14 w-full min-w-0 appearance-none rounded-sm border border-input bg-card pr-4 pl-11 text-center text-lg transition-colors hover:border-gold/60 focus-visible:border-gold [&::-webkit-date-and-time-value]:text-center [&::-webkit-datetime-edit]:block [&::-webkit-datetime-edit]:w-full [&::-webkit-datetime-edit]:text-center"
         />
       </label>
       {plan && (
@@ -439,12 +455,12 @@ export function WeddingDateTool() {
                   <div key={k} className="lp-step relative pl-8 sm:pt-8 sm:pl-0" style={{ ["--i" as string]: i }}>
                     <span aria-hidden className="absolute top-0.5 left-0 size-[15px] rounded-full border-2 border-gold bg-background sm:top-0 sm:left-1/2 sm:-translate-x-1/2" />
                     <dt className="text-sm text-muted-foreground">{k}</dt>
-                    <dd className="nums mt-1 font-heading text-2xl">{v}</dd>
+                    <dd className="nums mt-0.5 font-heading text-[1.6rem] leading-tight sm:mt-1 sm:text-2xl">{v}</dd>
                   </div>
                 ))}
               </dl>
               {plan.days <= 90 && (
-                <p className="lp-step rounded-2xl border border-warning/50 bg-warning/15 p-4" style={{ ["--i" as string]: 3 }}>
+                <p className="lp-step rounded-sm border border-warning/50 bg-warning/15 p-4" style={{ ["--i" as string]: 3 }}>
                   {t.date.urgent}
                 </p>
               )}
@@ -454,7 +470,7 @@ export function WeddingDateTool() {
             href={salesLink(t.whatsappMessage)}
             target="_blank"
             rel="noopener noreferrer"
-            className="lp-step group inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-primary-foreground transition-colors hover:bg-primary/90"
+            className="lp-step group inline-flex min-h-12 items-center gap-2 rounded-sm bg-primary px-6 text-primary-foreground transition-colors hover:bg-primary/90"
             style={{ ["--i" as string]: 3 }}
           >
             {t.date.cta}

@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { BrandMark } from "@/components/shared/brand";
+import Link from "next/link";
+import { Logo } from "@/components/shared/brand";
 import { getMessages } from "@/i18n";
 import { LoginForm } from "./login-form";
 import { DevLogin } from "./dev-login";
@@ -12,11 +13,13 @@ export const metadata: Metadata = { title: t.login.title };
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-5 py-16">
-      <div className="text-center">
-        <BrandMark />
-      </div>
-      <Card>
+    <main className="relative isolate flex w-full flex-1 flex-col items-center justify-center px-5 py-16">
+      <div aria-hidden className="az-pattern absolute inset-0 -z-10 opacity-[0.2] [mask-image:radial-gradient(ellipse_55%_60%_at_50%_50%,transparent_35%,#000_85%)]" />
+      <div className="flex w-full max-w-md flex-col gap-10">
+        <Link href="/" className="mx-auto rounded-sm px-2 pt-6 pb-2 text-[2.6rem]">
+          <Logo />
+        </Link>
+        <Card className="shadow-[0_30px_60px_-40px_rgb(31_39_28/0.45)]">
         <CardHeader className="text-center">
           <CardTitle className="font-heading text-3xl font-medium">{t.login.title}</CardTitle>
           <CardDescription>{t.login.subtitle}</CardDescription>
@@ -26,7 +29,8 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
             <LoginFormWithParams searchParams={searchParams} />
           </Suspense>
         </CardContent>
-      </Card>
+        </Card>
+      </div>
     </main>
   );
 }

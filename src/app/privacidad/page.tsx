@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LogoHorizontal } from "@/components/shared/brand";
 import { cacheLife } from "next/cache";
 import { asSystem } from "@/lib/db";
-import { getMessages } from "@/i18n";
 
-const brand = getMessages().brand.name;
 export const metadata: Metadata = { title: "Aviso de privacidad", robots: { index: true, follow: true } };
 
 async function notices() {
@@ -25,8 +24,8 @@ export default async function PrivacyPage() {
   const rows = await notices();
   return (
     <main className="mx-auto max-w-3xl space-y-8 px-5 py-16">
-      <Link href="/" className="font-heading text-2xl">
-        {brand}
+      <Link href="/" className="inline-flex min-h-11 items-center rounded-sm text-[1.3rem]">
+        <LogoHorizontal />
       </Link>
       <h1 className="font-heading text-4xl">Aviso de privacidad</h1>
       <section className="space-y-3 text-muted-foreground">

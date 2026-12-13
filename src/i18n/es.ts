@@ -4,8 +4,11 @@
  */
 export const es = {
   brand: {
-    name: "Invitaciones",
-    tagline: "Tu invitación hecha por nosotros y tus confirmaciones resueltas por WhatsApp.",
+    name: "Azahar",
+    descriptor: "Invitaciones de boda",
+    tagline: "Invitaciones de boda que se ven hermosas y se confirman solas.",
+    /** Frase de marca (manual, «Tono de voz»). */
+    phrase: "El sí más bonito empieza con una invitación.",
   },
   common: {
     signIn: "Ingresar",

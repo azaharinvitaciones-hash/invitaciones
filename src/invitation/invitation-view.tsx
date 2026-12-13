@@ -92,11 +92,11 @@ export function InvitationView({ token, inv, initiallyOpened = false }: { token:
 export function ClosedInvitationView({ inv }: { inv: ClosedInvitation }) {
   const t = getMessages().invitation.closed;
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-[#F7F2EA] px-6 text-center text-[#2E2A24]">
+    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-[#F7F2EA] px-6 text-center text-[#2F3A2A]">
       <p className="font-heading text-5xl">{coupleTitle(inv.wedding)}</p>
-      <div className="h-px w-24 bg-[#B08D57]" />
+      <div className="h-px w-24 bg-[#B08D4A]" />
       <h1 className="font-heading text-2xl italic">{t.title}</h1>
-      <p className="max-w-sm text-[#655C50]">{t.body}</p>
+      <p className="max-w-sm text-[#5E6F55]">{t.body}</p>
     </main>
   );
 }

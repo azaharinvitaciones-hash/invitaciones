@@ -121,17 +121,19 @@ export function HeroPhone() {
   const shownSteps = [step, step - 1, step - 2].filter((s) => s >= 1);
 
   return (
-    <div ref={setRef} className="lp-enter relative mx-auto w-[min(300px,82vw)]" style={{ ["--i" as string]: 3 }}>
-      <div className="overflow-hidden rounded-[2.5rem] border-[9px] border-foreground bg-card shadow-[0_40px_80px_-30px_rgba(60,40,20,0.45)]">
-        <LazyFrame title="Invitación de muestra" src="/muestra/sobre-marfil" className="h-[min(580px,70svh)] w-full" />
+    <div ref={setRef} className="az-phone-in relative mx-auto w-[min(300px,82vw)]">
+      <div className="relative overflow-hidden rounded-[2.5rem] border-[9px] border-[#1C2319] bg-card shadow-[0_50px_90px_-30px_rgb(0_0_0/0.6)] ring-1 ring-champana/20">
+        <LazyFrame title="Invitación de muestra" src="/muestra/sobre-marfil" className="h-[min(540px,64svh)] w-full sm:h-[min(580px,70svh)]" />
+        {/* En pantallas táctiles el iframe atraparía el scroll: un toque abre la muestra a pantalla completa. */}
+        <a href="/muestra/sobre-marfil" target="_blank" aria-label="Abrir la invitación de muestra" className="absolute inset-0 hidden pointer-coarse:block" />
       </div>
 
       {/* Contador del panel: se reinicia (sin animar hacia atrás) al empezar cada vuelta */}
-      <div aria-hidden className="absolute -top-5 -right-4 rounded-2xl border bg-card/95 px-4 py-3 shadow-[0_20px_40px_-20px_rgba(60,40,20,0.35)] backdrop-blur sm:-right-16">
-        <p className="text-xs text-muted-foreground">Confirmados</p>
+      <div aria-hidden className="absolute -top-5 -right-4 rounded-md border border-champana/60 bg-marfil px-4 py-3 text-bosque shadow-[0_24px_44px_-20px_rgb(0_0_0/0.55)] sm:-right-16">
+        <p className="text-[0.68rem] font-medium tracking-[0.2em] text-salvia uppercase">Confirmados</p>
         <p className="nums font-heading text-3xl leading-none">
           <Counter key={cycle} value={step === 0 ? BASE : confirmedAt(idx)} />
-          <span className="text-lg text-muted-foreground"> / 150</span>
+          <span className="text-lg text-salvia"> / 150</span>
         </p>
       </div>
 
@@ -146,13 +148,13 @@ export function HeroPhone() {
               className="lp-toast-slot absolute inset-x-0 bottom-0"
               style={{ transform: `translateY(calc(-${slot} * ${SLOT}))`, opacity: slot === 2 ? 0 : 1 }}
             >
-              <div className="lp-toast flex items-center gap-3 rounded-2xl border bg-card/95 px-3 py-2.5 text-sm shadow-[0_18px_36px_-18px_rgba(60,40,20,0.4)] backdrop-blur">
+              <div className="lp-toast flex items-center gap-3 rounded-md border border-champana/60 bg-marfil px-3 py-2.5 text-sm text-bosque shadow-[0_22px_40px_-18px_rgb(0_0_0/0.55)]">
                 <span className={cn("grid size-7 shrink-0 place-items-center rounded-full", a.ok ? "bg-success/15 text-success" : "bg-destructive/10 text-destructive")}>
                   {a.ok ? <Check className="size-4" aria-hidden /> : <X className="size-4" aria-hidden />}
                 </span>
                 <span className="leading-tight">
                   <span className="block font-medium">{a.name}</span>
-                  <span className="text-muted-foreground">{a.detail}</span>
+                  <span className="text-salvia">{a.detail}</span>
                 </span>
               </div>
             </li>
