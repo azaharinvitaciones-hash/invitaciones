@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { dirname, join, normalize } from "node:path";
+import { dirname, join, normalize, sep } from "node:path";
 import { isSupabaseConfigured } from "@/lib/env";
 
 export type MediaKind = "hero" | "story" | "gallery" | "music";
@@ -53,7 +53,8 @@ const LOCAL_ROOT = join(process.cwd(), ".data", "media");
 
 export function localMediaPath(rel: string): string | null {
   const full = normalize(join(LOCAL_ROOT, rel));
-  return full.startsWith(LOCAL_ROOT + "/") ? full : null;
+  // `sep` y no "/": en Windows normalize() devuelve rutas con "\".
+  return full.startsWith(LOCAL_ROOT + sep) ? full : null;
 }
 
 export async function writeLocalMedia(rel: string, data: Buffer) {
