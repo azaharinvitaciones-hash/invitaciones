@@ -24,8 +24,10 @@ Los archivos subidos se guardan en `.data/media`. Para empezar de cero: `npm run
 ### 1. Base de datos (Supabase)
 
 1. Crea un proyecto en Supabase (región recomendada: `us-east-1`, cerca de LatAm y EE. UU.).
-2. **SQL Editor → New query**: pega el contenido de [`supabase/setup_completo.sql`](supabase/setup_completo.sql) y ejecútalo **una vez**.
-   Crea todo el esquema, la RLS, las funciones, los buckets de Storage y los datos de prueba.
+2. **SQL Editor → New query**: pega el contenido de un archivo y ejecútalo **una vez**:
+   - Proyecto real: [`supabase/setup_produccion.sql`](supabase/setup_produccion.sql). Esquema, RLS, funciones,
+     buckets de Storage y catálogo (países, paquetes, plantillas), **sin** bodas de prueba.
+   - Proyecto de pruebas: [`supabase/setup_completo.sql`](supabase/setup_completo.sql). Lo mismo más 3 bodas de prueba.
    - Para regenerar ese archivo tras cambiar migraciones: `npm run db:bundle`.
    - Para recargar solo los datos de prueba: ejecuta [`supabase/seed.sql`](supabase/seed.sql).
 3. **Authentication → Sign In / Providers → Email**: deja activo *Email*, y desactiva **Allow new users to sign up**
