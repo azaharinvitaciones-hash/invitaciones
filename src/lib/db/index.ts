@@ -41,7 +41,15 @@ async function getRunner(opts: { cacheable?: boolean } = {}): Promise<Runner> {
   if (!url) throw new Error("Falta DATABASE_URL (cadena de conexión de Supabase, modo transacción, puerto 6543).");
   if (!g.__pgSql) {
     const { default: postgres } = await import("postgres");
-    g.__pgSql = postgres(url, { prepare: false, max: 5, idle_timeout: 20, connect_timeout: 10 });
+    // En Vercel cada instancia es efímera y hay muchas a la vez: una conexión por instancia
+    // y se suelta pronto, para no agotar el pooler de Supabase (EMAXCONNSESSION).
+    const serverless = Boolean(process.env.VERCEL);
+    g.__pgSql = postgres(url, {
+      prepare: false,
+      max: serverless ? 1 : 5,
+      idle_timeout: serverless ? 5 : 20,
+      connect_timeout: 10,
+    });
   }
   const sql = g.__pgSql;
   return (fn) =>
