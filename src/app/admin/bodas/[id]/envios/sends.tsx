@@ -85,7 +85,7 @@ export function Sends({
       <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
         <label className="space-y-1 text-sm">
           <span>{t.template}</span>
-          <select value={templateId} onChange={(e) => setTemplateId(e.target.value)} className="h-9 w-full rounded-md border bg-background px-2">
+          <select value={templateId} onChange={(e) => setTemplateId(e.target.value)} className="h-9 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50">
             {templates.map((x) => (
               <option key={x.id} value={x.id}>
                 {x.name} ({x.language}) — {x.body_preview.slice(0, 60)}…

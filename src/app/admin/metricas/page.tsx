@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { requireStaff } from "@/lib/auth/session";
 import { withUser } from "@/lib/db";
 import { getMessages } from "@/i18n";
+import { EmptyState, PageHeader, SectionTitle } from "@/components/admin/page-header";
 
 // Depende de la sesión: siempre por request.
 export const instant = false;
@@ -77,18 +78,19 @@ export default async function MetricsPage() {
 
   return (
     <section className="space-y-8">
-      <h1 className="font-heading text-4xl font-medium">Métricas</h1>
+      <PageHeader
+        title="Métricas"
+        description={isAdmin ? "Todas las bodas, sin contar demos. Los ingresos solo los ves tú." : "Las bodas que tienes a cargo, sin contar demos."}
+      />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border md:grid-cols-3 xl:grid-cols-6">
         {tiles.map((x) => (
-          <Card key={x.label}>
-            <CardContent className="py-4">
-              <p className="text-sm text-muted-foreground">{x.label}</p>
-              <p className="font-heading text-4xl tabular-nums">{x.value}</p>
-            </CardContent>
-          </Card>
+          <div key={x.label} className="flex flex-col justify-between gap-3 bg-card p-4">
+            <dt className="text-sm text-muted-foreground">{x.label}</dt>
+            <dd className="nums font-heading text-4xl leading-none font-medium">{x.value}</dd>
+          </div>
         ))}
-      </div>
+      </dl>
 
       <div className="grid gap-6 lg:grid-cols-3">
         <BarList title="Bodas por estado" rows={d.byStatus.map((r) => ({ ...r, label: t.weddingStatus[r.label as keyof typeof t.weddingStatus] ?? r.label }))} />
@@ -105,11 +107,14 @@ export default async function MetricsPage() {
         />
       )}
 
-      <section className="space-y-2">
-        <h2 className="text-lg font-medium">Envíos y confirmación por boda</h2>
+      <section className="space-y-3">
+        <SectionTitle>Envíos y confirmación por boda</SectionTitle>
+        {!d.perWedding.length ? (
+          <EmptyState title="Sin bodas activas">Cuando haya bodas con invitados, verás aquí cuántas invitaciones salieron y cuántas respondieron.</EmptyState>
+        ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full min-w-[640px] text-sm">
-            <thead className="bg-muted/50 text-left text-muted-foreground">
+            <thead className="border-b bg-secondary/60 text-left text-xs text-muted-foreground">
               <tr>
                 <th className="px-4 py-2 font-medium">Boda</th>
                 <th className="px-4 py-2 font-medium">Fecha</th>
@@ -123,7 +128,7 @@ export default async function MetricsPage() {
               {d.perWedding.map((w) => {
                 const rate = w.groups ? Math.round((100 * w.responded) / w.groups) : null;
                 return (
-                  <tr key={w.id} className="border-t">
+                  <tr key={w.id} className="border-t transition-colors hover:bg-secondary/40">
                     <td className="px-4 py-2">
                       <Link href={`/admin/bodas/${w.id}`} className="hover:underline">
                         {w.title}
@@ -143,6 +148,7 @@ export default async function MetricsPage() {
             </tbody>
           </table>
         </div>
+        )}
       </section>
     </section>
   );
@@ -166,7 +172,7 @@ function BarList({
   return (
     <Card>
       <CardContent className="space-y-3 py-5">
-        <h2 className="font-medium">{title}</h2>
+        <h2 className="text-sm font-medium">{title}</h2>
         {!rows.length ? (
           <p className="text-sm text-muted-foreground">{empty}</p>
         ) : (

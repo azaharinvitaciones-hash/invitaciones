@@ -159,6 +159,14 @@
   textarea {
     caret-color: var(--gold-text);
   }
+  /* Casillas y opciones nativas en bosque, no en el azul del sistema */
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--primary);
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex-shrink: 0;
+  }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 3px;

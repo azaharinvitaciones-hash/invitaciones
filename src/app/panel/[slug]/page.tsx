@@ -32,9 +32,9 @@ export default async function PanelSummaryPage({ params }: PageProps<"/panel/[sl
   const tiles = [
     { label: t.sent, value: stats.sent, of: stats.groups },
     { label: t.opened, value: stats.opened, of: stats.groups },
-    { label: t.confirmed, value: stats.confirmed_groups, tone: "bg-success/15" },
-    { label: t.declined, value: stats.declined_groups, tone: "bg-destructive/10" },
-    { label: t.pending, value: stats.pending_groups, tone: "bg-warning/20" },
+    { label: t.confirmed, value: stats.confirmed_groups, dot: "bg-success" },
+    { label: t.declined, value: stats.declined_groups, dot: "bg-destructive/70" },
+    { label: t.pending, value: stats.pending_groups, dot: "bg-warning" },
   ];
 
   return (
@@ -42,8 +42,8 @@ export default async function PanelSummaryPage({ params }: PageProps<"/panel/[sl
       <Card className="overflow-hidden">
         <CardContent className="space-y-4 py-6">
           <p className="text-sm text-muted-foreground">{t.people}</p>
-          <p className="font-heading text-6xl tabular-nums" data-testid="people-confirmed">
-            {stats.people_confirmed} <span className="text-2xl text-muted-foreground">{t.ofSeats(stats.seats)}</span>
+          <p className="nums font-heading text-6xl font-medium" data-testid="people-confirmed">
+            {stats.people_confirmed} <span className="font-sans text-base text-muted-foreground">{t.ofSeats(stats.seats)}</span>
           </p>
           <div
             className="h-3 overflow-hidden rounded-full bg-muted"
@@ -58,19 +58,20 @@ export default async function PanelSummaryPage({ params }: PageProps<"/panel/[sl
         </CardContent>
       </Card>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {tiles.map((x) => (
-          <Card key={x.label} className={x.tone}>
-            <CardContent className="py-4">
-              <p className="text-sm text-muted-foreground">{x.label}</p>
-              <p className="font-heading text-4xl tabular-nums">
-                {x.value}
-                {x.of !== undefined && <span className="text-base text-muted-foreground"> / {x.of}</span>}
-              </p>
-            </CardContent>
-          </Card>
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-5">
+        {tiles.map((x, i) => (
+          <div key={x.label} className={`flex flex-col justify-between gap-3 bg-card p-4 ${i === tiles.length - 1 ? "col-span-2 sm:col-span-1" : ""}`}>
+            <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+              {"dot" in x && <span aria-hidden className={`size-2 shrink-0 rounded-full ${x.dot}`} />}
+              {x.label}
+            </dt>
+            <dd className="nums font-heading text-4xl leading-none font-medium">
+              {x.value}
+              {"of" in x && x.of !== undefined && <span className="font-sans text-sm text-muted-foreground"> / {x.of}</span>}
+            </dd>
+          </div>
         ))}
-      </div>
+      </dl>
 
       <Card>
         <CardContent className="space-y-3 py-5">
@@ -88,7 +89,7 @@ export default async function PanelSummaryPage({ params }: PageProps<"/panel/[sl
 
       <section className="space-y-3">
         <div className="flex items-baseline justify-between">
-          <h2 className="text-lg font-medium">{t.recent}</h2>
+          <h2 className="font-heading text-2xl leading-tight font-medium">{t.recent}</h2>
           {stats.messages > 0 && (
             <Link href={`/panel/${slug}/mensajes`} className="text-sm underline underline-offset-4">
               {stats.messages} {t.wallPreview}
@@ -96,12 +97,12 @@ export default async function PanelSummaryPage({ params }: PageProps<"/panel/[sl
           )}
         </div>
         {!recent.length ? (
-          <p className="rounded-2xl border border-dashed p-6 text-center text-muted-foreground">{t.noRecent}</p>
+          <p className="rounded-xl border border-dashed border-input bg-card/60 px-6 py-10 text-center text-muted-foreground">{t.noRecent}</p>
         ) : (
-          <ul className="divide-y rounded-2xl border bg-card">
+          <ul className="divide-y rounded-xl border bg-card">
             {recent.map((g) => (
               <li key={g.id}>
-                <Link href={`/panel/${slug}/invitados/${g.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-muted/40">
+                <Link href={`/panel/${slug}/invitados/${g.id}`} className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-secondary/50">
                   <span>
                     <span className="font-medium">{g.display_name}</span>
                     {g.status === "confirmado" && <span className="text-sm text-muted-foreground"> · {g.attending_count}</span>}

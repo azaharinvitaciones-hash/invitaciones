@@ -41,7 +41,7 @@ export default async function InboxPage({ params, searchParams }: PageProps<"/ad
     <div className="space-y-4">
       <ProviderBanner />
       <LiveRefresh weddingId={id} realtime={isSupabaseConfigured} />
-      <h2 className="text-lg font-medium">{t.title}</h2>
+      <h2 className="font-heading text-2xl leading-tight font-medium">{t.title}</h2>
       {!enabled && <p className="rounded-lg bg-muted p-3 text-sm">{t.featureOff}</p>}
       <Inbox
         weddingId={id}

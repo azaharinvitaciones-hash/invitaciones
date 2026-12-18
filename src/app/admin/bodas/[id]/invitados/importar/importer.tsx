@@ -60,7 +60,7 @@ export function Importer({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-medium">{t.title}</h2>
+          <h2 className="font-heading text-2xl leading-tight font-medium">{t.title}</h2>
           <p className="max-w-2xl text-sm text-muted-foreground">{t.intro}</p>
         </div>
         <Button asChild variant="outline">
@@ -68,7 +68,7 @@ export function Importer({
         </Button>
       </div>
 
-      <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-8 text-center hover:bg-muted/30">
+      <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-8 text-center hover:bg-muted/30">
         <span className="font-medium">{parsing ? t.parsing : sheet ? sheet.name : t.choose}</span>
         <span className="text-xs text-muted-foreground">.xlsx · .csv</span>
         <input type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" onChange={(e) => onFile(e.target.files?.[0])} />
@@ -81,7 +81,7 @@ export function Importer({
 
       {sheet && result && (
         <>
-          <section className="space-y-3 rounded-2xl border bg-card p-5">
+          <section className="space-y-3 rounded-xl border bg-card p-5">
             <h3 className="font-medium">{t.mapping}</h3>
             <p className="text-sm text-muted-foreground">
               {t.mappingHint} {t.defaultCountry(countryName)}
@@ -95,7 +95,7 @@ export function Importer({
                   <select
                     value={mapping[field] ?? ""}
                     onChange={(e) => setMapping((m) => ({ ...m, [field]: e.target.value === "" ? null : Number(e.target.value) }))}
-                    className="h-9 w-full rounded-md border bg-background px-2"
+                    className="h-9 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <option value="">{t.notMapped}</option>
                     {sheet.headers.map((h, i) => (

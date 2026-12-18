@@ -85,7 +85,7 @@ async function uploadFile(weddingId: string, kind: "hero" | "story" | "gallery" 
 
 function Section({ title, children, disabled }: { title: string; children: ReactNode; disabled?: boolean }) {
   return (
-    <details open className="group rounded-2xl border bg-card">
+    <details open className="group rounded-xl border bg-card">
       <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-medium">
         {title}
         <span aria-hidden className="text-muted-foreground transition-transform group-open:rotate-180">
@@ -379,7 +379,7 @@ export function ContentEditor({
           <p className="text-xs text-muted-foreground">{tw.coordsHint}</p>
           {venues.fields.map((v, i) => (
             <div key={v.id} className="grid gap-2 rounded-xl border p-3 sm:grid-cols-6">
-              <select className="h-9 rounded-md border bg-background px-2 text-sm" aria-label={`${tw.venues} ${i + 1}`} {...register(`venues.${i}.kind`)}>
+              <select className="h-9 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 w-auto" aria-label={`${tw.venues} ${i + 1}`} {...register(`venues.${i}.kind`)}>
                 {(["ceremonia", "recepcion", "otro"] as const).map((k) => (
                   <option key={k} value={k}>
                     {tw.venueKinds[k]}

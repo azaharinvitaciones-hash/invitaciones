@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireSuperAdmin } from "@/lib/auth/session";
 import { withUser } from "@/lib/db";
+import { PageHeader, SectionTitle } from "@/components/admin/page-header";
 import { AddonEditor, PlanEditor, type PlanRow } from "./editors";
 
 // Depende de la sesión: siempre por request.
@@ -17,18 +18,18 @@ export default async function PlansPage() {
   }));
   return (
     <section className="space-y-6">
-      <div>
-        <h1 className="font-heading text-4xl font-medium">Paquetes y precios</h1>
-        <p className="text-muted-foreground">Precios en USD. Se muestran en la landing y en el asistente de nueva boda.</p>
-      </div>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <PageHeader
+        title="Paquetes y precios"
+        description="Precios en USD. Se muestran en la landing y en el asistente de nueva boda. Los cambios aplican a bodas nuevas o al cambiar el paquete; las ya vendidas conservan lo que compraron."
+      />
+      <div className="grid gap-4 xl:grid-cols-3">
         {plans.map((p) => (
           <PlanEditor key={p.code} plan={p} />
         ))}
       </div>
-      <section className="space-y-2">
-        <h2 className="text-lg font-medium">Complementos</h2>
-        <ul className="divide-y rounded-2xl border bg-card px-4">
+      <section className="space-y-3">
+        <SectionTitle>Complementos</SectionTitle>
+        <ul className="divide-y rounded-xl border bg-card px-4">
           {addons.map((a) => (
             <AddonEditor key={a.code} addon={a} />
           ))}

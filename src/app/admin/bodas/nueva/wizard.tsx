@@ -174,7 +174,7 @@ export function WeddingWizard({
         ))}
       </ol>
 
-      <div className="rounded-2xl border bg-card p-5 sm:p-8">
+      <div className="rounded-xl border bg-card p-5 sm:p-8">
         {step === 0 && (
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label={t.eventType}>
@@ -211,7 +211,7 @@ export function WeddingWizard({
               <Field label={t.country} htmlFor="country">
                 <select
                   id="country"
-                  className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+                  className="h-9 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
                   {...register("countryCode", {
                     onChange: (e) => {
                       const c = catalog.countries.find((x) => x.country_code === e.target.value);
@@ -247,7 +247,7 @@ export function WeddingWizard({
               <p className="text-xs text-muted-foreground">{t.coordsHint}</p>
               {venues.fields.map((v, i) => (
                 <div key={v.id} className="grid gap-3 rounded-xl border p-4 sm:grid-cols-6">
-                  <select className="h-9 rounded-md border bg-background px-2 text-sm" aria-label={`${t.venues} ${i + 1}`} {...register(`venues.${i}.kind`)}>
+                  <select className="h-9 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 w-auto" aria-label={`${t.venues} ${i + 1}`} {...register(`venues.${i}.kind`)}>
                     {(["ceremonia", "recepcion", "otro"] as const).map((k) => (
                       <option key={k} value={k}>
                         {t.venueKinds[k]}
@@ -297,7 +297,7 @@ export function WeddingWizard({
                   <label key={p.code} className={cn("cursor-pointer rounded-xl border p-4", planCode === p.code && "border-primary bg-accent")}>
                     <input type="radio" value={p.code} {...register("planCode")} className="sr-only" />
                     <span className="block font-medium">{p.name}</span>
-                    <span className="font-heading text-3xl">US${p.price_usd}</span>
+                    <span className="nums font-heading text-3xl font-medium">US${p.price_usd}</span>
                   </label>
                 ))}
               </div>
@@ -329,7 +329,7 @@ export function WeddingWizard({
               <fieldset className="grid gap-4 rounded-xl border p-4 sm:grid-cols-4">
                 <legend className="px-1 text-sm font-medium">{t.payment}</legend>
                 <Field label={t.paymentStatus} htmlFor="ps">
-                  <select id="ps" className="h-9 w-full rounded-md border bg-background px-2 text-sm" {...register("payment.status")}>
+                  <select id="ps" className="h-9 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50" {...register("payment.status")}>
                     {(["pendiente", "parcial", "pagado", "reembolsado"] as const).map((s) => (
                       <option key={s} value={s}>
                         {t.paymentStatuses[s]}
@@ -338,7 +338,7 @@ export function WeddingWizard({
                   </select>
                 </Field>
                 <Field label={t.provider} htmlFor="pp">
-                  <select id="pp" className="h-9 w-full rounded-md border bg-background px-2 text-sm" {...register("payment.provider")}>
+                  <select id="pp" className="h-9 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50" {...register("payment.provider")}>
                     {(["whop", "transferencia", "efectivo", "otro"] as const).map((s) => (
                       <option key={s} value={s}>
                         {t.providers[s]}
@@ -429,7 +429,7 @@ export function WeddingWizard({
 
         {step === 5 && (
           <div className="space-y-3">
-            <h2 className="font-heading text-2xl">{t.summary}</h2>
+            <h2 className="font-heading text-2xl leading-tight font-medium">{t.summary}</h2>
             <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
               <dt className="text-muted-foreground">{t.partner1}</dt>
               <dd>{getValues("displayTitle") || [p1, p2].filter(Boolean).join(" & ")}</dd>

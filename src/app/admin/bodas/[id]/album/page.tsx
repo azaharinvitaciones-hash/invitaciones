@@ -27,7 +27,7 @@ export default async function AdminAlbumPage({ params }: PageProps<"/admin/bodas
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-medium">Álbum de invitados · {d.photos.length} fotos</h2>
+          <h2 className="font-heading text-2xl leading-tight font-medium">Álbum de invitados · {d.photos.length} fotos</h2>
           {d.photos.length > 0 && (
             <Button asChild variant="outline" size="sm">
               <a href={`/api/bodas/${id}/album.zip`}>Descargar .zip</a>

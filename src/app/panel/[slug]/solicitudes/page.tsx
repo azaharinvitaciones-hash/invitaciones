@@ -20,13 +20,13 @@ export default async function RequestsPage({ params }: PageProps<"/panel/[slug]/
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-heading text-3xl">{t.title}</h2>
+          <h2 className="font-heading text-3xl leading-tight font-medium">{t.title}</h2>
           <p className="text-muted-foreground">{t.subtitle}</p>
         </div>
         <RequestChangeButton weddingId={wedding.id} defaultType="otro" label={t.new} variant="default" />
       </div>
       {!rows.length ? (
-        <p className="rounded-2xl border border-dashed p-8 text-center text-muted-foreground">{t.empty}</p>
+        <p className="rounded-xl border border-dashed border-input bg-card/60 px-6 py-10 text-center text-muted-foreground">{t.empty}</p>
       ) : (
         <ul className="space-y-3">
           {rows.map((r) => (

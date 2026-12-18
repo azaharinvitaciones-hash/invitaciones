@@ -58,7 +58,7 @@ export function GuestsManager({ weddingId, groups }: { weddingId: string; groups
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-medium">{t.title}</h2>
+          <h2 className="font-heading text-2xl leading-tight font-medium">{t.title}</h2>
           <p className="text-sm text-muted-foreground">{t.totals(groups.length, seats)}</p>
         </div>
         <div className="flex gap-2">
@@ -260,7 +260,7 @@ function GroupDialog({ weddingId, group, onClose }: { weddingId: string; group: 
           <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
             <div className="space-y-1.5">
               <Label htmlFor="g-lang">{f.language}</Label>
-              <select id="g-lang" name="language" defaultValue={g?.language ?? ""} className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <select id="g-lang" name="language" defaultValue={g?.language ?? ""} className="h-9 w-full min-w-0 rounded-lg border border-input bg-background px-2.5 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50">
                 <option value="">—</option>
                 <option value="es">Español</option>
                 <option value="en">English</option>

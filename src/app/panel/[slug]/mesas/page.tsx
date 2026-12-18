@@ -16,10 +16,10 @@ export default async function TablesPage({ params }: PageProps<"/panel/[slug]/me
   const groups = await withUser(user.id, (tx) => listPanelGroups(tx, wedding.id));
   const byTable = Map.groupBy(groups, (g) => g.table_name ?? t.noTable);
   if (byTable.size === 0 || (byTable.size === 1 && byTable.has(t.noTable)))
-    return <p className="rounded-2xl border border-dashed p-8 text-center text-muted-foreground">{t.empty}</p>;
+    return <p className="rounded-xl border border-dashed border-input bg-card/60 px-6 py-10 text-center text-muted-foreground">{t.empty}</p>;
   return (
     <section className="space-y-4">
-      <h2 className="font-heading text-3xl">{t.title}</h2>
+      <h2 className="font-heading text-3xl leading-tight font-medium">{t.title}</h2>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {[...byTable.entries()].map(([name, gs]) => (
           <Card key={name}>

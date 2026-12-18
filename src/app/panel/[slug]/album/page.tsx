@@ -19,7 +19,7 @@ export default async function AlbumPage({ params }: PageProps<"/panel/[slug]/alb
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-heading text-3xl">{t.title}</h2>
+          <h2 className="font-heading text-3xl leading-tight font-medium">{t.title}</h2>
           <p className="text-muted-foreground">
             {photos.length === 0 ? t.soon : photos.length === 1 ? "1 foto de tus invitados" : `${photos.length} fotos de tus invitados`}
           </p>

@@ -65,7 +65,7 @@ export function RequestChangeButton({
           {groupName && <p className="text-sm text-muted-foreground">{t.about(groupName)}</p>}
           <div className="space-y-1.5">
             <Label htmlFor="rq-type">{t.type}</Label>
-            <select id="rq-type" name="type" defaultValue={defaultType} className="h-11 w-full rounded-md border bg-background px-3">
+            <select id="rq-type" name="type" defaultValue={defaultType} className="h-11 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50">
               {types.map((x) => (
                 <option key={x} value={x}>
                   {t.types[x]}

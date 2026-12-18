@@ -7,6 +7,7 @@ import { RequestsTable } from "@/components/admin/requests-table";
 import { withLabels } from "@/lib/panel/labels";
 import { getMessages } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { PageHeader } from "@/components/admin/page-header";
 
 // Depende de la sesión: siempre por request.
 export const instant = false;
@@ -20,20 +21,27 @@ export default async function AdminRequestsPage({ searchParams }: PageProps<"/ad
   const all = todas === "1";
   const user = await requireStaff();
   const rows = await withUser(user.id, (tx) => listChangeRequests(tx, undefined, !all));
-  const pill = (active: boolean) => cn("rounded-full border px-3 py-1 text-sm", active && "border-primary bg-primary text-primary-foreground");
+  const seg = (active: boolean) =>
+    cn(
+      "inline-flex h-8 items-center rounded-md px-3 text-sm transition-colors",
+      active ? "bg-card font-medium text-foreground shadow-[0_1px_2px_rgb(31_39_28/0.12)]" : "text-muted-foreground hover:text-foreground",
+    );
   return (
-    <section className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="font-heading text-4xl font-medium">{t.title}</h1>
-        <div className="flex gap-2">
-          <Link href="/admin/solicitudes" className={pill(!all)}>
-            {t.onlyOpen}
-          </Link>
-          <Link href="/admin/solicitudes?todas=1" className={pill(all)}>
-            {t.all}
-          </Link>
-        </div>
-      </div>
+    <section className="space-y-6">
+      <PageHeader
+        title={t.title}
+        description="Lo que las parejas piden cambiar desde su panel. Asígnate una y márcala al resolverla."
+        actions={
+          <nav aria-label="Filtrar solicitudes" className="inline-flex rounded-lg bg-secondary p-1">
+            <Link href="/admin/solicitudes" aria-current={!all ? "page" : undefined} className={seg(!all)}>
+              {t.onlyOpen}
+            </Link>
+            <Link href="/admin/solicitudes?todas=1" aria-current={all ? "page" : undefined} className={seg(all)}>
+              {t.all}
+            </Link>
+          </nav>
+        }
+      />
       <RequestsTable rows={withLabels(rows)} showWedding />
     </section>
   );

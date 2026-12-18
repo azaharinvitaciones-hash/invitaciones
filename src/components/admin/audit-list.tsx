@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Tx } from "@/lib/db";
+import { EmptyState } from "./page-header";
 
 type AuditRow = {
   id: number;
@@ -68,7 +69,7 @@ const short = (v: unknown) => {
 /** Quién cambió qué y cuándo. */
 export function AuditList({ rows, timezone = "America/Bogota", showWedding }: { rows: AuditRow[]; timezone?: string; showWedding?: boolean }) {
   const fmt = new Intl.DateTimeFormat("es", { dateStyle: "short", timeStyle: "medium", hour12: true, timeZone: timezone });
-  if (!rows.length) return <p className="text-muted-foreground">Sin registros.</p>;
+  if (!rows.length) return <EmptyState title="Sin registros">Cada cambio en invitados, respuestas, envíos y permisos queda anotado aquí.</EmptyState>;
   return (
     <ul className="divide-y rounded-xl border bg-card text-sm">
       {rows.map((r) => {
@@ -87,7 +88,7 @@ export function AuditList({ rows, timezone = "America/Bogota", showWedding }: { 
                   </Link>
                 </>
               )}
-              <span className="ml-2 text-xs text-muted-foreground">{fmt.format(new Date(r.created_at))}</span>
+              <time className="ml-2 text-xs text-muted-foreground tabular-nums">{fmt.format(new Date(r.created_at))}</time>
             </p>
             {r.action === "update" && keys.length > 0 && (
               <ul className="space-y-0.5 text-xs text-muted-foreground">

@@ -42,7 +42,7 @@ export default async function RemindersPage({ params }: PageProps<"/admin/bodas/
       <ProviderBanner />
       <LiveRefresh weddingId={id} realtime={isSupabaseConfigured} />
       <div>
-        <h2 className="text-lg font-medium">{t.title}</h2>
+        <h2 className="font-heading text-2xl leading-tight font-medium">{t.title}</h2>
         <p className="text-sm text-muted-foreground">{t.intro}</p>
         <p className="text-sm">{data.w.rsvp_deadline ? t.deadline(formatShortDate(new Date(data.w.rsvp_deadline).toISOString(), data.w.timezone)) : t.noDeadline}</p>
         {enabled && data.w.status !== "enviada" && <p className="text-sm text-muted-foreground">{t.mustBeSent}</p>}

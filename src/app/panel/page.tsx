@@ -21,7 +21,7 @@ export default async function PanelIndexPage() {
 
   return (
     <section className="mx-auto max-w-md space-y-4">
-      <h1 className="font-heading text-3xl">{t.panel.chooseWedding}</h1>
+      <h1 className="font-heading text-3xl leading-tight font-medium">{t.panel.chooseWedding}</h1>
       {!data?.length ? (
         <p className="text-muted-foreground">{t.panel.noWeddings}</p>
       ) : (

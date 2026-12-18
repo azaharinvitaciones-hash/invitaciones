@@ -30,7 +30,7 @@ export default async function GroupDetailPage({ params }: PageProps<"/panel/[slu
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="font-heading text-3xl">{d.group.display_name}</h2>
+          <h2 className="font-heading text-3xl leading-tight font-medium">{d.group.display_name}</h2>
           <p className="text-sm text-muted-foreground">
             {t.panel.guests.seats(d.group.seats_allocated)}
             {d.group.table_name ? ` · ${g.table} ${d.group.table_name}` : ""}

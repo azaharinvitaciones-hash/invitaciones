@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { LogOut } from "lucide-react";
 import { BrandMark } from "@/components/shared/brand";
 import { getMessages } from "@/i18n";
 import type { SessionUser } from "@/lib/auth/session";
@@ -22,7 +22,7 @@ export function AppShell({
   return (
     <div className="flex min-h-full flex-1 flex-col">
       <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-6 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-4 sm:h-16 sm:px-6">
           <BrandMark href={home} />
           <nav aria-label="Principal" className="hidden gap-1 md:flex">
             {nav.map((item) => (
@@ -35,14 +35,20 @@ export function AppShell({
               </Link>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-3">
-            <span className="hidden text-sm text-muted-foreground sm:inline">
-              {user.fullName ?? user.email} · {t.roles[user.role]}
+          <div className="ml-auto flex min-w-0 items-center gap-2">
+            <span className="hidden max-w-[16rem] truncate text-sm text-muted-foreground sm:inline" title={user.email ?? undefined}>
+              {user.fullName ?? user.email}
+              {user.role !== "client" && ` · ${t.roles[user.role]}`}
             </span>
             <form action="/auth/signout" method="post">
-              <Button type="submit" variant="ghost" size="sm">
-                {t.common.signOut}
-              </Button>
+              <button
+                type="submit"
+                className="inline-flex h-10 items-center gap-2 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              >
+                <LogOut className="size-4" aria-hidden />
+                <span className="hidden sm:inline">{t.common.signOut}</span>
+                <span className="sr-only sm:hidden">{t.common.signOut}</span>
+              </button>
             </form>
           </div>
         </div>
@@ -67,9 +73,13 @@ export function AppShell({
 
 export function ShellSkeleton() {
   return (
-    <div className="flex min-h-full flex-1 flex-col" aria-busy="true">
-      <div className="h-16 border-b" />
-      <p className="p-8 text-center text-muted-foreground">{getMessages().common.loading}</p>
+    <div className="flex min-h-full flex-1 flex-col" aria-busy="true" aria-label={getMessages().common.loading}>
+      <div className="h-14 border-b sm:h-16" />
+      <div className="mx-auto w-full max-w-6xl space-y-4 px-4 py-8 sm:px-6">
+        <div className="h-10 w-64 max-w-full animate-pulse rounded-md bg-muted" />
+        <div className="h-11 animate-pulse rounded-md bg-muted/70" />
+        <div className="h-48 animate-pulse rounded-xl bg-muted/60" />
+      </div>
     </div>
   );
 }

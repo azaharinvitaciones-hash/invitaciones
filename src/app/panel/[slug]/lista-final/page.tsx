@@ -23,7 +23,7 @@ export default async function FinalListPage({ params }: PageProps<"/panel/[slug]
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="font-heading text-3xl">{t.title}</h2>
+        <h2 className="font-heading text-3xl leading-tight font-medium">{t.title}</h2>
         <p className="text-muted-foreground">{t.subtitle}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -31,7 +31,7 @@ export default async function FinalListPage({ params }: PageProps<"/panel/[slug]
           <Card key={x.label}>
             <CardContent className="py-4">
               <p className="text-sm text-muted-foreground">{x.label}</p>
-              <p className="font-heading text-4xl tabular-nums" data-testid={`final-${x.label}`}>
+              <p className="nums font-heading text-4xl font-medium" data-testid={`final-${x.label}`}>
                 {x.value}
               </p>
             </CardContent>

@@ -9,6 +9,7 @@ import { getMessages } from "@/i18n";
 import { DemoShare } from "@/components/admin/demo-share";
 import type { Catalog } from "@/lib/admin/catalog";
 import { createDemoAction } from "../actions";
+import { nativeSelect } from "@/components/admin/page-header";
 
 const t = getMessages().admin.demos;
 
@@ -20,7 +21,7 @@ export function DemoForm({ templates, countries }: { templates: Catalog["templat
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <form
-        className="space-y-4 rounded-2xl border bg-card p-5"
+        className="space-y-4 rounded-xl border bg-card p-5"
         onSubmit={(e) => {
           e.preventDefault();
           const fd = new FormData(e.currentTarget);
@@ -44,7 +45,7 @@ export function DemoForm({ templates, countries }: { templates: Catalog["templat
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="templateCode">{t.template}</Label>
-            <select id="templateCode" name="templateCode" className="h-9 w-full rounded-md border bg-background px-3 text-sm">
+            <select id="templateCode" name="templateCode" className={nativeSelect}>
               {templates.map((tp) => (
                 <option key={tp.code} value={tp.code}>
                   {tp.name}
@@ -54,11 +55,11 @@ export function DemoForm({ templates, countries }: { templates: Catalog["templat
           </div>
         </div>
         <details className="text-sm">
-          <summary className="cursor-pointer text-muted-foreground">Más opciones</summary>
+          <summary className="cursor-pointer text-muted-foreground hover:text-foreground">País y teléfono de la pareja (opcional)</summary>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="countryCode">{t.country}</Label>
-              <select id="countryCode" name="countryCode" defaultValue="CO" className="h-9 w-full rounded-md border bg-background px-3 text-sm">
+              <select id="countryCode" name="countryCode" defaultValue="CO" className={nativeSelect}>
                 {countries.map((c) => (
                   <option key={c.country_code} value={c.country_code}>
                     {c.name}
@@ -78,7 +79,7 @@ export function DemoForm({ templates, countries }: { templates: Catalog["templat
       </form>
 
       {result && (
-        <div className="space-y-3 rounded-2xl border border-success/40 bg-success/10 p-5" role="status">
+        <div className="space-y-3 rounded-xl border border-success/40 bg-success/10 p-5" role="status">
           <p className="font-heading text-2xl">
             {t.ready} · {result.title}
           </p>

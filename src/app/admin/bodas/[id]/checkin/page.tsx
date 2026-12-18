@@ -40,7 +40,7 @@ export default async function CheckinAdminPage({ params }: PageProps<"/admin/bod
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <LiveRefresh weddingId={id} realtime={isSupabaseConfigured} />
       <div className="space-y-4">
-        <h2 className="text-lg font-medium">Check-in el día del evento</h2>
+        <h2 className="font-heading text-2xl leading-tight font-medium">Check-in el día del evento</h2>
         {!enabled && <p className="rounded-lg bg-muted p-3 text-sm">El check-in con QR está incluido desde Control Total.</p>}
         <div className="grid grid-cols-3 gap-3">
           {[

@@ -56,16 +56,14 @@ export default async function WeddingSummaryPage({ params }: PageProps<"/admin/b
             </CardContent>
           </Card>
         )}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-4">
           {cards.map((c) => (
-            <Card key={c.label}>
-              <CardContent className="py-5">
-                <p className="text-sm text-muted-foreground">{c.label}</p>
-                <p className="font-heading text-4xl tabular-nums">{c.value}</p>
-              </CardContent>
-            </Card>
+            <div key={c.label} className="flex flex-col justify-between gap-3 bg-card p-4">
+              <dt className="text-sm text-muted-foreground">{c.label}</dt>
+              <dd className="nums font-heading text-4xl leading-none font-medium">{c.value}</dd>
+            </div>
           ))}
-        </div>
+        </dl>
         <Card>
           <CardContent className="flex flex-wrap items-center justify-between gap-3 py-5">
             <p className="font-medium">{getMessages().panel.finalList.title}</p>

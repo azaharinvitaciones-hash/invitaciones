@@ -23,7 +23,7 @@ export default async function InvitationStatusPage({ params }: PageProps<"/panel
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
       <div className="space-y-5">
-        <h2 className="font-heading text-3xl">{t.title}</h2>
+        <h2 className="font-heading text-3xl leading-tight font-medium">{t.title}</h2>
         <ol className="grid grid-cols-4 gap-2" aria-label={t.title}>
           {STEPS.map((s, i) => (
             <li key={s} aria-current={wedding.status === s ? "step" : undefined} className="space-y-2 text-center">

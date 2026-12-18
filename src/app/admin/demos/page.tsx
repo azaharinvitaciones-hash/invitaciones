@@ -5,6 +5,7 @@ import { withUser } from "@/lib/db";
 import { loadCatalog } from "@/lib/admin/catalog";
 import { listWeddings } from "@/lib/weddings/repo";
 import { getMessages } from "@/i18n";
+import { EmptyState, PageHeader, SectionTitle } from "@/components/admin/page-header";
 import { DemoForm } from "./demo-form";
 
 // Depende de la sesión: siempre por request.
@@ -23,15 +24,12 @@ export default async function DemosPage() {
   const recent = [...demos].sort((a, b) => +new Date(b.demo_expires_at ?? 0) - +new Date(a.demo_expires_at ?? 0)).slice(0, 30);
   return (
     <section className="space-y-8">
-      <header>
-        <h1 className="font-heading text-4xl font-medium">{t.title}</h1>
-        <p className="text-muted-foreground">{t.subtitle}</p>
-      </header>
+      <PageHeader title={t.title} description={t.subtitle} />
       <DemoForm templates={catalog.templates} countries={catalog.countries} />
       <div className="space-y-3">
-        <h2 className="text-lg font-medium">{t.list}</h2>
+        <SectionTitle>{t.list}</SectionTitle>
         {!recent.length ? (
-          <p className="text-muted-foreground">{t.empty}</p>
+          <EmptyState title={t.empty}>Las demos que crees aparecen aquí con su fecha de caducidad, listas para convertir en boda.</EmptyState>
         ) : (
           <ul className="divide-y rounded-xl border bg-card">
             {recent.map((d) => {

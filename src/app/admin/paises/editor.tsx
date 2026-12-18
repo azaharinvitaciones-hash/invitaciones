@@ -13,24 +13,24 @@ export function CountryEditor({ country }: { country: { country_code: string; na
   const [rate, setRate] = useState(country.usd_rate ?? 0);
   const [pending, start] = useTransition();
   return (
-    <div className="space-y-2 rounded-2xl border bg-card p-4">
-      <p className="font-medium">
-        {country.name} <span className="text-muted-foreground">({country.country_code})</span>
-      </p>
+    <div className="flex flex-col gap-3 rounded-xl border bg-card p-5">
+      <h2 className="font-heading text-2xl leading-tight font-medium">
+        {country.name} <span className="font-sans text-sm text-muted-foreground">{country.country_code} · {country.currency}</span>
+      </h2>
       <label className="block space-y-1 text-sm">
-        <span>Aviso de privacidad</span>
+        <span className="text-xs text-muted-foreground">Aviso de privacidad</span>
         <Textarea rows={5} value={privacy} onChange={(e) => setPrivacy(e.target.value)} />
       </label>
       <label className="block space-y-1 text-sm">
-        <span>Medios de pago (separados por coma)</span>
-        <Input value={methods} onChange={(e) => setMethods(e.target.value)} />
+        <span className="text-xs text-muted-foreground">Medios de pago (separados por coma)</span>
+        <Input className="h-9" value={methods} onChange={(e) => setMethods(e.target.value)} />
       </label>
       <label className="block space-y-1 text-sm">
-        <span>1 USD ≈ … {country.currency} (para el precio aproximado en la landing)</span>
-        <Input type="number" min={0} step="0.01" value={rate} onChange={(e) => setRate(Number(e.target.value))} />
+        <span className="text-xs text-muted-foreground">1 USD ≈ … {country.currency} (para el precio aproximado en la landing)</span>
+        <Input className="h-9 tabular-nums" type="number" min={0} step="0.01" value={rate} onChange={(e) => setRate(Number(e.target.value))} />
       </label>
       <Button
-        size="sm"
+        className="mt-auto self-start"
         disabled={pending}
         onClick={() =>
           start(async () => {
@@ -40,7 +40,7 @@ export function CountryEditor({ country }: { country: { country_code: string; na
           })
         }
       >
-        Guardar
+        {pending ? "Guardando…" : `Guardar ${country.name}`}
       </Button>
     </div>
   );

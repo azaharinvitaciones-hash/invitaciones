@@ -9,6 +9,7 @@ import { getMessages } from "@/i18n";
 import { cn } from "@/lib/utils";
 import type { ChangeRequestRow } from "@/lib/panel/repo";
 import { updateRequestAction } from "@/app/admin/actions";
+import { EmptyState, nativeSelect } from "@/components/admin/page-header";
 
 const t = getMessages();
 const STATUSES = ["abierta", "en_progreso", "resuelta", "rechazada"] as const;
@@ -17,7 +18,7 @@ const tone = { abierta: "bg-warning/20", en_progreso: "bg-accent", resuelta: "bg
 type Row = ChangeRequestRow & { created_label: string };
 
 export function RequestsTable({ rows, showWedding }: { rows: Row[]; showWedding: boolean }) {
-  if (!rows.length) return <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">{t.admin.requests.empty}</p>;
+  if (!rows.length) return <EmptyState title={t.admin.requests.empty}>Cuando una pareja pida un cambio desde su panel, aparecerá aquí.</EmptyState>;
   return (
     <ul className="space-y-3">
       {rows.map((r) => (
@@ -68,7 +69,7 @@ function RequestItem({ r, showWedding }: { r: Row; showWedding: boolean }) {
           aria-label={a.status}
           value={status}
           onChange={(e) => setStatus(e.target.value as typeof status)}
-          className="h-9 rounded-md border bg-background px-2 text-sm"
+          className={nativeSelect}
         >
           {STATUSES.map((s) => (
             <option key={s} value={s}>

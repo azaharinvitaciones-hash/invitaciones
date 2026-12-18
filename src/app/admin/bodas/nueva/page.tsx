@@ -5,6 +5,7 @@ import { loadCatalog } from "@/lib/admin/catalog";
 import { getWedding, listVenues } from "@/lib/weddings/repo";
 import { utcToZoned } from "@/lib/tz";
 import { getMessages } from "@/i18n";
+import { PageHeader } from "@/components/admin/page-header";
 import { WeddingWizard } from "./wizard";
 
 // Depende de la sesión: siempre por request.
@@ -57,7 +58,7 @@ export default async function NewWeddingPage({ searchParams }: PageProps<"/admin
 
   return (
     <section className="space-y-6">
-      <h1 className="font-heading text-4xl font-medium">{demoId ? t.convertTitle : t.title}</h1>
+      <PageHeader title={demoId ? t.convertTitle : t.title} />
       <WeddingWizard catalog={catalog} isSuperAdmin={user.role === "super_admin"} defaults={defaults} demoId={defaults && demoId ? demoId : undefined} />
     </section>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { requireSuperAdmin } from "@/lib/auth/session";
 import { withUser } from "@/lib/db";
+import { PageHeader } from "@/components/admin/page-header";
 import { CountryEditor } from "./editor";
 
 // Depende de la sesión: siempre por request.
@@ -17,10 +18,7 @@ export default async function CountriesPage() {
   );
   return (
     <section className="space-y-6">
-      <div>
-        <h1 className="font-heading text-4xl font-medium">Países</h1>
-        <p className="text-muted-foreground">Textos base: revísalos con un abogado de cada país antes de vender allí.</p>
-      </div>
+      <PageHeader title="Países" description="Aviso de privacidad, medios de pago y tipo de cambio de cada país. Son textos base: revísalos con un abogado de cada país antes de vender allí." />
       <div className="grid gap-4 lg:grid-cols-2">
         {rows.map((c) => (
           <CountryEditor key={c.country_code} country={c} />

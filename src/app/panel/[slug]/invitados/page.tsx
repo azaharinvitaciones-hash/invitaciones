@@ -16,8 +16,10 @@ export default async function PanelGuestsPage({ params }: PageProps<"/panel/[slu
   const t = getMessages().panel.guests;
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-accent/50 p-4">
-        <p className="max-w-xl text-sm">{wedding.client_can_edit_guests ? "" : t.readOnly}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
+        <p className="max-w-xl text-sm text-muted-foreground">
+          {wedding.client_can_edit_guests ? "Puedes agregar invitaciones tú mismo o pedirnos que lo hagamos por ti." : t.readOnly}
+        </p>
         <div className="flex gap-2">
           {wedding.client_can_edit_guests && <ClientGroupDialog weddingId={wedding.id} />}
           <RequestChangeButton weddingId={wedding.id} defaultType="agregar_invitados" />
