@@ -6,9 +6,9 @@ import { safeNext } from "@/lib/auth/safe-next";
 const OTP_TYPES: EmailOtpType[] = ["email", "magiclink", "invite", "signup", "recovery", "email_change"];
 
 /**
- * Destino del enlace mágico. Soporta:
+ * Destino del enlace mágico y del ingreso con Google. Soporta:
  *  - token_hash + type (plantilla de correo recomendada: funciona aunque abras el correo en otro dispositivo)
- *  - code (flujo PKCE por defecto de Supabase)
+ *  - code (flujo PKCE: enlace mágico por defecto de Supabase y regreso de Google)
  */
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
@@ -28,13 +28,17 @@ export async function GET(request: NextRequest) {
     ok = !error;
   }
 
+  // Google (OAuth) vuelve con ?error=…&error_code=… cuando Supabase rechaza el ingreso,
+  // p. ej. signup_disabled: ese Gmail no tiene cuenta (solo entran usuarios invitados).
+  const oauthError = url.searchParams.get("error") ?? url.searchParams.get("error_code");
+
   const target = request.nextUrl.clone();
   target.search = "";
   if (ok) {
     target.pathname = next;
   } else {
     target.pathname = "/login";
-    target.searchParams.set("error", "enlace");
+    target.searchParams.set("error", oauthError ? "google" : "enlace");
   }
   return NextResponse.redirect(target);
 }

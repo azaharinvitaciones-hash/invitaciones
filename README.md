@@ -45,7 +45,15 @@ Los archivos subidos se guardan en `.data/media`. Para empezar de cero: `npm run
      <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/panel">Ver nuestra boda</a>
      ```
    Así los enlaces funcionan aunque se abran en un dispositivo distinto al que los pidió.
-6. **Authentication → SMTP Settings**: configura Resend (host `smtp.resend.com`, puerto `465`, usuario `resend`,
+6. **Entrar con Google** (parejas y equipo; solo cuentas que ya existen):
+   - Requiere el paso 3: con el registro abierto, cualquier Gmail podría crearse una cuenta.
+   - [Google Cloud Console](https://console.cloud.google.com/) → *APIs y servicios → Pantalla de consentimiento de OAuth*:
+     tipo *Externo*, nombre y logo de la marca, y **Publicar la app** (en modo prueba solo entran los usuarios de prueba).
+   - *Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web*. En *URI de redireccionamiento
+     autorizados*: `https://<ref>.supabase.co/auth/v1/callback`.
+   - Supabase → **Authentication → Sign In / Providers → Google**: activar y pegar *Client ID* y *Client Secret*.
+   - Para entrar, la persona usa el mismo correo con el que la registramos: Supabase vincula Google a esa cuenta.
+7. **Authentication → SMTP Settings**: configura Resend (host `smtp.resend.com`, puerto `465`, usuario `resend`,
    contraseña = API key de Resend). El SMTP por defecto de Supabase solo envía unos pocos correos por hora.
 
 ### 2. Aplicación

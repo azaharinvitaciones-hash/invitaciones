@@ -22,7 +22,13 @@ export const es = {
   },
   login: {
     title: "Ingresa a tu panel",
-    subtitle: "Te enviaremos un enlace a tu correo. Sin contraseñas.",
+    subtitle: "Entra con Google o con un enlace a tu correo. Sin contraseñas.",
+    google: "Continuar con Google",
+    googleRedirecting: "Abriendo Google…",
+    googleError: "No pudimos abrir Google. Inténtalo de nuevo o entra con tu correo.",
+    orEmail: "o con tu correo",
+    googleNoAccess:
+      "Esa cuenta de Google no tiene acceso. Entra con el mismo correo con el que te registramos, o escríbenos.",
     emailLabel: "Correo electrónico",
     emailPlaceholder: "tu@correo.com",
     submit: "Enviarme el enlace",

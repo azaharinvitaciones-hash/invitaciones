@@ -6,6 +6,7 @@ import { Logo } from "@/components/shared/brand";
 import { getMessages } from "@/i18n";
 import { LoginForm } from "./login-form";
 import { DevLogin } from "./dev-login";
+import { GoogleButton } from "./google-button";
 import { devLoginEnabled } from "@/lib/invitation/backend";
 
 const t = getMessages();
@@ -43,10 +44,22 @@ async function LoginFormWithParams({ searchParams }: { searchParams: PageProps<"
     <>
       {error && (
         <p role="alert" className="mb-4 rounded-md bg-destructive/10 p-3 text-sm">
-          {error === "acceso" ? t.login.noAccess : t.login.linkError}
+          {error === "acceso" ? t.login.noAccess : error === "google" ? t.login.googleNoAccess : t.login.linkError}
         </p>
       )}
-      {devLoginEnabled ? <DevLogin next={next} /> : <LoginForm next={next} />}
+      {devLoginEnabled ? (
+        <DevLogin next={next} />
+      ) : (
+        <div className="space-y-5">
+          <GoogleButton next={next} />
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span aria-hidden className="h-px flex-1 bg-border" />
+            {t.login.orEmail}
+            <span aria-hidden className="h-px flex-1 bg-border" />
+          </div>
+          <LoginForm next={next} />
+        </div>
+      )}
     </>
   );
 }
