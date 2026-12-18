@@ -15,7 +15,26 @@ export type TemplateVars = {
   coupleTitle: string;
   link: string;
   deadline?: string;
+  /** Texto libre del mensaje personalizado (variable "mensaje"). */
+  message?: string;
 };
+
+/**
+ * Plantilla de Meta para el mensaje personalizado. El enlace de la invitación va fijo
+ * en la plantilla ({{3}}), así que llega siempre, sin importar lo que se escriba.
+ */
+export const CUSTOM_TEMPLATE_NAME = "mensaje_personalizado";
+export const CUSTOM_MESSAGE_MAX = 700;
+
+/** Reemplaza {nombre} y {pareja} en el texto que escribe el staff. */
+export function personalize(message: string, v: { groupName: string; coupleTitle: string }): string {
+  return message.replace(/\{nombre\}/gi, v.groupName).replace(/\{pareja\}/gi, v.coupleTitle).trim();
+}
+
+/** Meta rechaza parámetros con saltos de línea, tabulaciones o más de 4 espacios seguidos. */
+export function toMetaParam(text: string): string {
+  return text.replace(/\s*[\r\n]+\s*/g, " ").replace(/\t/g, " ").replace(/ {4,}/g, "   ").trim();
+}
 
 /**
  * Parámetros en el orden que declara la plantilla (`wa_templates.variables`):
@@ -27,6 +46,7 @@ export function paramsFor(variables: string[], v: TemplateVars): string[] {
     pareja: v.coupleTitle,
     enlace: v.link,
     fecha_limite: v.deadline ?? "",
+    mensaje: v.message ?? "",
   };
   return variables.map((name) => map[name] ?? "");
 }

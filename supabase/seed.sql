@@ -54,7 +54,7 @@ where country_code = v.code and usd_rate is null;
 -- ---------------------------------------------------------------------------
 insert into public.plans (code, name, description, price_usd, sort, is_featured, features)
 values
-  ('esencial', 'Esencial', 'Invitación personalizada y confirmaciones en tiempo real.', 39, 1, false, '{
+  ('esencial', 'Esencial', 'Invitación personalizada y confirmaciones en tiempo real.', 75, 1, false, '{
     "named_passes": false, "qr_checkin": false, "wa_reminders": false, "menu_allergies": false,
     "export_level": "basica", "gallery": false, "save_the_date": false, "tables": false,
     "itinerary": false, "photo_album": false, "wa_inbox": false, "second_language": false,
@@ -135,7 +135,10 @@ values
    '["nombre_grupo", "pareja", "enlace"]'),
   ('recordatorio_rsvp', 'es', 'recordatorio',
    'Hola {{1}}, {{2}} esperan tu respuesta antes del {{3}}. Confirma aquí: {{4}}',
-   '["nombre_grupo", "pareja", "fecha_limite", "enlace"]')
+   '["nombre_grupo", "pareja", "fecha_limite", "enlace"]'),
+  ('mensaje_personalizado', 'es', 'invitacion',
+   E'Hola {{1}},\n\n{{2}}\n\nAbre tu invitación aquí: {{3}}\n\n¡Te esperamos!',
+   '["nombre_grupo", "mensaje", "enlace"]')
 on conflict (name, language) do nothing;
 
 -- =============================================================================

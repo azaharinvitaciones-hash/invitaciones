@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "pinyon",
+        "createdAt": "2026-12-12T23:58:40.382Z",
+        "reason": "agent decided: alias registered in src/lib/og/fonts.ts for the Pinyon Script woff used in generated images (OG, icons); DESIGN.md documents Pinyon Script"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "cormorant",
+        "createdAt": "2026-12-12T23:58:40.511Z",
+        "reason": "agent decided: alias registered in src/lib/og/fonts.ts for the Cormorant Garamond woff used in generated images; DESIGN.md documents Cormorant Garamond"
+      }
+    ]
+  }
+}

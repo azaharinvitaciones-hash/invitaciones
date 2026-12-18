@@ -1,6 +1,6 @@
 -- =============================================================================
 -- SETUP COMPLETO · generado por `npm run db:bundle`. No editar a mano.
--- Incluye: 20261124000100_base.sql, 20261124000200_permissions.sql, 20261124000300_guest_rpc_audit.sql, 20261124000400_admin_helpers.sql, 20261124000500_preview.sql, 20261124000600_import_order.sql, 20261124000700_members_limit_fix.sql, 20261124000800_couple_panel.sql, 20261124000900_whatsapp.sql, 20261124001000_extras.sql, 20261124001100_landing.sql y seed.sql
+-- Incluye: 20261124000100_base.sql, 20261124000200_permissions.sql, 20261124000300_guest_rpc_audit.sql, 20261124000400_admin_helpers.sql, 20261124000500_preview.sql, 20261124000600_import_order.sql, 20261124000700_members_limit_fix.sql, 20261124000800_couple_panel.sql, 20261124000900_whatsapp.sql, 20261124001000_extras.sql, 20261124001100_landing.sql, 20261124001200_custom_message.sql y seed.sql
 -- Ejecutar UNA vez en un proyecto vacío (SQL Editor → New query → Run).
 -- =============================================================================
 
@@ -2851,6 +2851,23 @@ from (values ('CO', 4000), ('MX', 18), ('EC', 1), ('GT', 7.7), ('CL', 950), ('PE
 where country_code = v.code and usd_rate is null;
 
 
+-- >>> 20261124001200_custom_message.sql
+-- =============================================================================
+-- 1200 · Mensaje personalizado por WhatsApp
+-- Plantilla con texto libre ({{2}}) y el enlace de la invitación fijo ({{3}}): así cada
+-- mensaje lleva siempre el link del grupo. Debe crearse y aprobarse en Meta con el
+-- mismo nombre, idioma y texto (categoría Marketing o Utility).
+-- Propósito 'invitacion': al enviarse marca la invitación del grupo como enviada.
+-- =============================================================================
+
+insert into public.wa_templates (name, language, purpose, body_preview, variables)
+values
+  ('mensaje_personalizado', 'es', 'invitacion',
+   E'Hola {{1}},\n\n{{2}}\n\nAbre tu invitación aquí: {{3}}\n\n¡Te esperamos!',
+   '["nombre_grupo", "mensaje", "enlace"]')
+on conflict (name, language) do nothing;
+
+
 -- >>> seed.sql
 -- =============================================================================
 -- Seed · catálogo + datos de prueba
@@ -2908,7 +2925,7 @@ where country_code = v.code and usd_rate is null;
 -- ---------------------------------------------------------------------------
 insert into public.plans (code, name, description, price_usd, sort, is_featured, features)
 values
-  ('esencial', 'Esencial', 'Invitación personalizada y confirmaciones en tiempo real.', 39, 1, false, '{
+  ('esencial', 'Esencial', 'Invitación personalizada y confirmaciones en tiempo real.', 75, 1, false, '{
     "named_passes": false, "qr_checkin": false, "wa_reminders": false, "menu_allergies": false,
     "export_level": "basica", "gallery": false, "save_the_date": false, "tables": false,
     "itinerary": false, "photo_album": false, "wa_inbox": false, "second_language": false,
@@ -2989,7 +3006,10 @@ values
    '["nombre_grupo", "pareja", "enlace"]'),
   ('recordatorio_rsvp', 'es', 'recordatorio',
    'Hola {{1}}, {{2}} esperan tu respuesta antes del {{3}}. Confirma aquí: {{4}}',
-   '["nombre_grupo", "pareja", "fecha_limite", "enlace"]')
+   '["nombre_grupo", "pareja", "fecha_limite", "enlace"]'),
+  ('mensaje_personalizado', 'es', 'invitacion',
+   E'Hola {{1}},\n\n{{2}}\n\nAbre tu invitación aquí: {{3}}\n\n¡Te esperamos!',
+   '["nombre_grupo", "mensaje", "enlace"]')
 on conflict (name, language) do nothing;
 
 -- =============================================================================

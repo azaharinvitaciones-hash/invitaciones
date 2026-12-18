@@ -9,6 +9,7 @@ import { getMessages } from "@/i18n";
 import { cn } from "@/lib/utils";
 import type { SendRow, TemplateRow } from "@/lib/whatsapp/queue";
 import { manualLinksAction, markSentAction, queueInvitationsAction } from "@/app/admin/actions";
+import { CustomMessage, type CustomMessageContext } from "./custom-message";
 
 const t = getMessages().admin.whatsapp.sends;
 type Filter = "unsent" | "pending" | "failed" | "all";
@@ -24,7 +25,17 @@ const tone: Record<string, string> = {
 
 export type SendView = SendRow & { last_at_label: string | null };
 
-export function Sends({ weddingId, rows, templates }: { weddingId: string; rows: SendView[]; templates: TemplateRow[] }) {
+export function Sends({
+  weddingId,
+  rows,
+  templates,
+  custom,
+}: {
+  weddingId: string;
+  rows: SendView[];
+  templates: TemplateRow[];
+  custom: CustomMessageContext;
+}) {
   const [filter, setFilter] = useState<Filter>(rows.some((r) => !r.invitation_sent_at) ? "unsent" : "pending");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [templateId, setTemplateId] = useState(templates.find((x) => x.purpose === "invitacion")?.id ?? templates[0]?.id ?? "");
@@ -40,9 +51,20 @@ export function Sends({ weddingId, rows, templates }: { weddingId: string; rows:
     [rows, filter],
   );
   const ids = [...selected].filter((id) => visible.some((r) => r.group_id === id));
+  const sendable = rows.filter((r) => r.phone_e164 && !r.opted_out);
 
   return (
     <div className="space-y-4">
+      <CustomMessage
+        weddingId={weddingId}
+        context={custom}
+        sendableCount={sendable.length}
+        selectedIds={ids}
+        sample={sendable[0] ?? null}
+        onLinks={setLinks}
+        onSent={() => setSelected(new Set())}
+      />
+
       <div className="flex flex-wrap gap-2" role="tablist">
         {(Object.keys(t.filter) as Filter[]).map((f) => (
           <button

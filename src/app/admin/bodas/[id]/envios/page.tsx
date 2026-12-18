@@ -1,6 +1,6 @@
 import { requireStaff } from "@/lib/auth/session";
 import { withUser } from "@/lib/db";
-import { listTemplates, sendStatus } from "@/lib/whatsapp/queue";
+import { customMessageContext, listTemplates, sendStatus } from "@/lib/whatsapp/queue";
 import { ProviderBanner } from "@/components/admin/provider-banner";
 import { LiveRefresh } from "@/components/panel/live-refresh";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -12,9 +12,10 @@ export const instant = false;
 export default async function SendsPage({ params }: PageProps<"/admin/bodas/[id]/envios">) {
   const { id } = await params;
   const user = await requireStaff();
-  const { rows, templates, tz } = await withUser(user.id, async (tx) => ({
+  const { rows, templates, tz, custom } = await withUser(user.id, async (tx) => ({
     rows: await sendStatus(tx, id),
     templates: await listTemplates(tx),
+    custom: await customMessageContext(tx, id),
     tz: (await tx.query<{ timezone: string }>(`select timezone from public.weddings where id = $1`, [id]))[0]?.timezone ?? "UTC",
   }));
   return (
@@ -24,6 +25,7 @@ export default async function SendsPage({ params }: PageProps<"/admin/bodas/[id]
       <Sends
         weddingId={id}
         templates={templates}
+        custom={custom}
         // Fechas formateadas en el servidor: el Intl del navegador puede diferir y romper la hidratación.
         rows={rows.map((r) => ({
           ...r,

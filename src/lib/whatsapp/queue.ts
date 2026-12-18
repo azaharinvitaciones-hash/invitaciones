@@ -1,16 +1,32 @@
 import { pgArray, pgJson, type Tx } from "@/lib/db";
 import { siteUrl } from "@/lib/env";
-import { paramsFor, renderTemplate, waMeLink } from "./templates";
+import { CUSTOM_TEMPLATE_NAME, paramsFor, personalize, renderTemplate, toMetaParam, waMeLink } from "./templates";
 
 /**
  * Operaciones del staff sobre los envíos (corren como el usuario: RLS de la boda).
  */
 export type TemplateRow = { id: string; name: string; language: string; purpose: string; body_preview: string; variables: string[] };
 
+/** Plantillas fijas (la del mensaje personalizado tiene su propio editor). */
 export function listTemplates(tx: Tx) {
   return tx.query<TemplateRow>(
-    `select id, name, language, purpose::text, body_preview, variables from public.wa_templates where is_active order by purpose, name`,
+    `select id, name, language, purpose::text, body_preview, variables from public.wa_templates
+     where is_active and name <> $1 order by purpose, name`,
+    [CUSTOM_TEMPLATE_NAME],
   );
+}
+
+/** Lo que el panel necesita para la vista previa del mensaje personalizado. */
+export async function customMessageContext(tx: Tx, weddingId: string) {
+  const [tpl] = await tx.query<{ body_preview: string }>(
+    `select body_preview from public.wa_templates where name = $1 and is_active order by language = 'es' desc limit 1`,
+    [CUSTOM_TEMPLATE_NAME],
+  );
+  const [w] = await tx.query<{ title: string }>(
+    `select coalesce(display_title, partner_1_name || coalesce(' & ' || partner_2_name, '')) as title from public.weddings where id = $1`,
+    [weddingId],
+  );
+  return { templateBody: tpl?.body_preview ?? null, coupleTitle: w?.title ?? "", siteUrl };
 }
 
 type GroupForSend = { id: string; display_name: string; phone_e164: string | null; token: string; opted_out_at: Date | null; title: string };
@@ -52,6 +68,78 @@ export async function queueInvitations(
     );
   }
   return { queued: sendable.length, skipped: groups.length - sendable.length, batchId: batch!.id };
+}
+
+async function customTemplate(tx: Tx) {
+  const [tpl] = await tx.query<TemplateRow>(
+    `select id, name, language, purpose::text, body_preview, variables from public.wa_templates
+     where name = $1 and is_active order by language = 'es' desc limit 1`,
+    [CUSTOM_TEMPLATE_NAME],
+  );
+  if (!tpl) throw new Error("TEMPLATE_NOT_FOUND");
+  return tpl;
+}
+
+/** Todos los grupos de la boda (el filtro de teléfono y bajas se aplica al encolar). */
+async function allGroupIds(tx: Tx, weddingId: string) {
+  return (await tx.query<{ id: string }>(`select id from public.guest_groups where wedding_id = $1`, [weddingId])).map((r) => r.id);
+}
+
+/**
+ * Mensaje personalizado por WhatsApp (plantilla `mensaje_personalizado`): el texto lo escribe el staff
+ * ({nombre} y {pareja} se reemplazan por grupo) y el enlace de la invitación lo pone siempre la plantilla.
+ * `groupIds = "all"` → todos los invitados con teléfono y sin baja.
+ */
+export async function queueCustomMessage(
+  tx: Tx,
+  weddingId: string,
+  groupIds: string[] | "all",
+  message: string,
+  scheduledFor: Date | null,
+): Promise<{ queued: number; skipped: number; batchId: string | null }> {
+  const tpl = await customTemplate(tx);
+  const ids = groupIds === "all" ? await allGroupIds(tx, weddingId) : groupIds;
+  const groups = await groupsForSend(tx, weddingId, ids);
+  const sendable = groups.filter((g) => g.phone_e164 && !g.opted_out_at);
+  if (!sendable.length) return { queued: 0, skipped: groups.length, batchId: null };
+  const [batch] = await tx.query<{ id: string }>(
+    `insert into public.send_batches (wedding_id, template_id, channel, filter, scheduled_for, status, totals, created_by)
+     values ($1, $2, 'whatsapp_api', $3::jsonb, $4, 'programado', $5::jsonb, auth.uid()) returning id`,
+    [
+      weddingId,
+      tpl.id,
+      pgJson({ groups: groupIds === "all" ? "all" : ids.length, message }),
+      scheduledFor,
+      pgJson({ queued: sendable.length, skipped: groups.length - sendable.length }),
+    ],
+  );
+  for (const g of sendable) {
+    const vars = { groupName: g.display_name, coupleTitle: g.title, link: `${siteUrl}/i/${g.token}` };
+    const text = personalize(message, vars);
+    // Historial: el texto tal cual se escribió. API: el parámetro sin saltos de línea (regla de Meta).
+    const body = renderTemplate(tpl.body_preview, paramsFor(tpl.variables, { ...vars, message: text }));
+    const params = paramsFor(tpl.variables, { ...vars, message: toMetaParam(text) });
+    await tx.query(
+      `insert into public.messages (wedding_id, group_id, direction, channel, status, phone_e164, template_id, batch_id, body, payload, scheduled_for, created_by)
+       values ($1, $2, 'saliente', 'whatsapp_api', 'en_cola', $3, $4, $5, $6, $7::jsonb, $8, auth.uid())`,
+      [weddingId, g.id, g.phone_e164, tpl.id, batch!.id, body, pgJson({ template: tpl.name, language: tpl.language, params }), scheduledFor],
+    );
+  }
+  return { queued: sendable.length, skipped: groups.length - sendable.length, batchId: batch!.id };
+}
+
+/** Plan B del mensaje personalizado: enlaces wa.me con el texto (y el enlace) listos. */
+export async function customManualLinks(tx: Tx, weddingId: string, groupIds: string[] | "all", message: string) {
+  const tpl = await customTemplate(tx);
+  const ids = groupIds === "all" ? await allGroupIds(tx, weddingId) : groupIds;
+  const groups = await groupsForSend(tx, weddingId, ids);
+  return groups
+    .filter((g) => !g.opted_out_at)
+    .map((g) => {
+      const vars = { groupName: g.display_name, coupleTitle: g.title, link: `${siteUrl}/i/${g.token}` };
+      const text = renderTemplate(tpl.body_preview, paramsFor(tpl.variables, { ...vars, message: personalize(message, vars) }));
+      return { id: g.id, display_name: g.display_name, phone_e164: g.phone_e164, text, url: g.phone_e164 ? waMeLink(g.phone_e164, text) : null };
+    });
 }
 
 /** Plan B sin API: enlaces wa.me con el texto listo, uno por grupo. */

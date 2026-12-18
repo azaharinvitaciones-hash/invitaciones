@@ -12,7 +12,7 @@ export type LandingData = { plans: LandingPlan[]; addons: LandingAddon[]; templa
 /** Valores de respaldo (los del seed) si la base no está disponible al compilar. */
 const FALLBACK: LandingData = {
   plans: [
-    { code: "esencial", name: "Esencial", description: "Invitación personalizada y confirmaciones en tiempo real.", price_usd: 39, is_featured: false, features: { export_level: "basica", design_rounds: 1, online_months: 6 } },
+    { code: "esencial", name: "Esencial", description: "Invitación personalizada y confirmaciones en tiempo real.", price_usd: 75, is_featured: false, features: { export_level: "basica", design_rounds: 1, online_months: 6 } },
     {
       code: "control_total",
       name: "Control Total",

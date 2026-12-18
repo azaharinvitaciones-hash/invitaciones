@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { paramsFor, renderTemplate, waMeLink } from "./templates";
+import { paramsFor, personalize, renderTemplate, toMetaParam, waMeLink } from "./templates";
 import { parseWebhook, verifySignature } from "./webhook";
 
 describe("plantillas", () => {
@@ -15,6 +15,21 @@ describe("plantillas", () => {
     expect(renderTemplate("Hola {{1}}, {{2}} esperan tu respuesta antes del {{3}}: {{4}}", params)).toBe(
       "Hola Familia Pérez, Valentina & Andrés esperan tu respuesta antes del 31 de marzo: https://x.co/i/abc",
     );
+  });
+
+  it("mensaje personalizado: reemplaza {nombre} y {pareja} y el enlace siempre va en la plantilla", () => {
+    const body = "Hola {{1}},\n\n{{2}}\n\nAbre tu invitación aquí: {{3}}\n\n¡Te esperamos!";
+    const vars = { groupName: "Familia Pérez", coupleTitle: "Vale & Andrés", link: "https://x.co/i/abc" };
+    const text = personalize("  {pareja} te esperan, {NOMBRE}.  ", vars);
+    expect(text).toBe("Vale & Andrés te esperan, Familia Pérez.");
+    const params = paramsFor(["nombre_grupo", "mensaje", "enlace"], { ...vars, message: text });
+    expect(renderTemplate(body, params)).toContain("Abre tu invitación aquí: https://x.co/i/abc");
+    // Un {{3}} escrito por el usuario no se interpreta como variable.
+    expect(renderTemplate(body, paramsFor(["nombre_grupo", "mensaje", "enlace"], { ...vars, message: "{{3}}" }))).toContain("\n\n{{3}}\n\n");
+  });
+
+  it("limpia el parámetro para Meta: sin saltos de línea, tabs ni 4+ espacios", () => {
+    expect(toMetaParam("Línea 1\n\nLínea 2\r\n\tfin      ya")).toBe("Línea 1 Línea 2 fin   ya");
   });
 
   it("arma el enlace wa.me sin + ni espacios y con texto codificado", () => {

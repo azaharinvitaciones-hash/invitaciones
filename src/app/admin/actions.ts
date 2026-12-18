@@ -256,6 +256,53 @@ export async function queueInvitationsAction(
   return { ok: true, data: { queued: res.data.queued, skipped: res.data.skipped } };
 }
 
+const customMessageSchema = z.object({
+  target: z.union([z.literal("all"), uuidList.min(1)]),
+  message: z.string().trim().min(1).max(700),
+  scheduledLocal: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/).nullable(),
+});
+
+/**
+ * Mensaje personalizado a todos los invitados (o a los seleccionados) por la API de WhatsApp.
+ * Cada mensaje lleva el enlace de la invitación del grupo (va fijo en la plantilla).
+ */
+export async function sendCustomMessageAction(
+  weddingId: string,
+  target: "all" | string[],
+  message: string,
+  scheduledLocal: string | null,
+): Promise<ActionResult<{ queued: number; skipped: number }>> {
+  const parsed = customMessageSchema.safeParse({ target, message, scheduledLocal: scheduledLocal || null });
+  if (!parsed.success || !z.uuid().safeParse(weddingId).success) return invalid();
+  const input = parsed.data;
+  const { queueCustomMessage } = await import("@/lib/whatsapp/queue");
+  const res = await staffAction(async (tx) => {
+    let scheduledFor: Date | null = null;
+    if (input.scheduledLocal) {
+      const [w] = await tx.query<{ timezone: string }>(`select timezone from public.weddings where id = $1`, [weddingId]);
+      const [date, time] = input.scheduledLocal.split("T");
+      const { zonedToUtc } = await import("@/lib/tz");
+      scheduledFor = zonedToUtc(date!, time!.slice(0, 5), w!.timezone);
+    }
+    return { ...(await queueCustomMessage(tx, weddingId, input.target, input.message, scheduledFor)), scheduledFor };
+  });
+  if (!res.ok) return res;
+  if (!res.data.scheduledFor && res.data.queued) {
+    const { dispatchQueue } = await import("@/lib/whatsapp/dispatch");
+    await dispatchQueue();
+  }
+  refresh();
+  return { ok: true, data: { queued: res.data.queued, skipped: res.data.skipped } };
+}
+
+export async function customManualLinksAction(weddingId: string, target: "all" | string[], message: string) {
+  type Links = Awaited<ReturnType<typeof import("@/lib/whatsapp/queue").customManualLinks>>;
+  const parsed = customMessageSchema.safeParse({ target, message, scheduledLocal: null });
+  if (!parsed.success) return invalid<Links>();
+  const { customManualLinks } = await import("@/lib/whatsapp/queue");
+  return staffAction((tx) => customManualLinks(tx, weddingId, parsed.data.target, parsed.data.message));
+}
+
 export async function manualLinksAction(weddingId: string, groupIds: string[], templateId: string) {
   if (!uuidList.safeParse(groupIds).success) return invalid<Awaited<ReturnType<typeof import("@/lib/whatsapp/queue").manualLinks>>>();
   const { manualLinks } = await import("@/lib/whatsapp/queue");
