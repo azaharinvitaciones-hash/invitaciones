@@ -484,6 +484,9 @@ export const es = {
       requests: "Solicitudes",
       tables: "Mesas",
       album: "Álbum",
+      more: "Más",
+      moreTitle: "Más secciones",
+      close: "Cerrar",
     },
     live: "En vivo",
     summary: {

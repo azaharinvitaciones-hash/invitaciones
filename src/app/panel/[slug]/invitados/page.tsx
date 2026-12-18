@@ -9,8 +9,10 @@ import { GuestList } from "./guest-list";
 // Depende de la sesión: siempre por request.
 export const instant = false;
 
-export default async function PanelGuestsPage({ params }: PageProps<"/panel/[slug]/invitados">) {
+export default async function PanelGuestsPage({ params, searchParams }: PageProps<"/panel/[slug]/invitados">) {
   const { slug } = await params;
+  const { estado } = await searchParams;
+  const initialStatus = estado === "confirmado" || estado === "pendiente" || estado === "rechazado" ? estado : "";
   const { user, wedding } = await loadPanel(slug);
   const groups = await withUser(user.id, (tx) => listPanelGroups(tx, wedding.id));
   const t = getMessages().panel.guests;
@@ -20,12 +22,12 @@ export default async function PanelGuestsPage({ params }: PageProps<"/panel/[slu
         <p className="max-w-xl text-sm text-muted-foreground">
           {wedding.client_can_edit_guests ? "Puedes agregar invitaciones tú mismo o pedirnos que lo hagamos por ti." : t.readOnly}
         </p>
-        <div className="flex gap-2">
+        <div className="flex w-full gap-2 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">
           {wedding.client_can_edit_guests && <ClientGroupDialog weddingId={wedding.id} />}
           <RequestChangeButton weddingId={wedding.id} defaultType="agregar_invitados" />
         </div>
       </div>
-      <GuestList slug={slug} groups={groups} />
+      <GuestList key={initialStatus} slug={slug} groups={groups} initialStatus={initialStatus} />
     </div>
   );
 }

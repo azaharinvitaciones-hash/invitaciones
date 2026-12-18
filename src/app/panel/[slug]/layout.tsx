@@ -14,11 +14,14 @@ export default async function PanelWeddingLayout({ children, params }: LayoutPro
   const { wedding } = await loadPanel(slug);
   const t = getMessages().panel;
   return (
-    <div className="space-y-6">
-      <header className="space-y-2">
-        <div className="flex items-center gap-2">
+    // En el teléfono la barra de secciones va fija abajo: el contenido deja espacio para ella.
+    <div className="-mt-3 space-y-5 pb-24 sm:mt-0 md:space-y-6 md:pb-0">
+      <header className="space-y-1.5 md:space-y-2">
+        <h1 className="font-heading text-[2rem] leading-[1.05] font-medium text-balance sm:text-5xl">{wedding.title}</h1>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted-foreground">
+          <span>{t.summary.daysToEvent(daysUntil(wedding.event_at))}</span>
           <WeddingStatusBadge status={wedding.status} />
-          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 text-xs">
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:hidden" />
               <span className="relative inline-flex size-2 rounded-full bg-success" />
@@ -26,8 +29,6 @@ export default async function PanelWeddingLayout({ children, params }: LayoutPro
             {t.live}
           </span>
         </div>
-        <h1 className="font-heading text-4xl font-medium sm:text-5xl">{wedding.title}</h1>
-        <p className="text-muted-foreground">{t.summary.daysToEvent(daysUntil(wedding.event_at))}</p>
       </header>
       <PanelTabs slug={slug} />
       <LiveRefresh weddingId={wedding.id} realtime={isSupabaseConfigured} />
