@@ -44,11 +44,19 @@ async function getRunner(opts: { cacheable?: boolean } = {}): Promise<Runner> {
     // En Vercel cada instancia es efímera y hay muchas a la vez: una conexión por instancia
     // y se suelta pronto, para no agotar el pooler de Supabase (EMAXCONNSESSION).
     const serverless = Boolean(process.env.VERCEL);
+    // Los parámetros `$n::jsonb` llegan ya serializados (pgJson / JSON.stringify), igual que en PGlite.
+    // Por defecto postgres.js los vuelve a pasar por JSON.stringify y Postgres guarda un string JSON
+    // en vez del objeto: así se rompían la vista previa y el guardado del contenido.
+    const asJson = (x: unknown) => (typeof x === "string" ? x : JSON.stringify(x));
     g.__pgSql = postgres(url, {
       prepare: false,
       max: serverless ? 1 : 5,
       idle_timeout: serverless ? 5 : 20,
       connect_timeout: 10,
+      types: {
+        json: { to: 114, from: [114], serialize: asJson, parse: (x: string) => JSON.parse(x) },
+        jsonb: { to: 3802, from: [3802], serialize: asJson, parse: (x: string) => JSON.parse(x) },
+      },
     });
   }
   const sql = g.__pgSql;
