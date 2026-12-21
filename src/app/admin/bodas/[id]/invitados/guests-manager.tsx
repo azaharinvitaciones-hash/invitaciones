@@ -10,7 +10,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RsvpStatusBadge } from "@/components/shared/status-badge";
 import { getMessages } from "@/i18n";
-import { addTagAction, deleteGroupsAction, saveGroupAction } from "@/app/admin/actions";
+import { cn } from "@/lib/utils";
+import { PhoneCountrySelect } from "@/components/admin/phone-country-select";
+import { addTagAction, deleteGroupsAction, saveGroupAction, setConsentAction } from "@/app/admin/actions";
 
 const t = getMessages().admin.guests;
 
@@ -26,10 +28,12 @@ export type GroupView = {
   status: "pendiente" | "confirmado" | "rechazado";
   attending_count: number;
   people: string[];
+  consent: boolean;
+  opted_out: boolean;
   url: string;
 };
 
-export function GuestsManager({ weddingId, groups }: { weddingId: string; groups: GroupView[] }) {
+export function GuestsManager({ weddingId, country, groups }: { weddingId: string; country: string; groups: GroupView[] }) {
   const [q, setQ] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [editing, setEditing] = useState<GroupView | "new" | null>(null);
@@ -45,6 +49,13 @@ export function GuestsManager({ weddingId, groups }: { weddingId: string; groups
   }, [q, groups]);
   const seats = groups.reduce((s, g) => s + g.seats_allocated, 0);
   const ids = [...selected];
+  const changeConsent = (value: boolean) =>
+    start(async () => {
+      const r = await setConsentAction(weddingId, ids, value);
+      if (!r.ok) return void toast.error(r.error);
+      toast.success(t.consent.updated(r.data));
+      setSelected(new Set());
+    });
 
   const toggle = (id: string) =>
     setSelected((s) => {
@@ -91,6 +102,19 @@ export function GuestsManager({ weddingId, groups }: { weddingId: string; groups
           </Button>
           <Button
             size="sm"
+            variant="outline"
+            disabled={pending}
+            onClick={() => {
+              if (confirm(t.consent.confirmGrant(selected.size))) changeConsent(true);
+            }}
+          >
+            {t.consent.grant}
+          </Button>
+          <Button size="sm" variant="ghost" disabled={pending} onClick={() => changeConsent(false)}>
+            {t.consent.revoke}
+          </Button>
+          <Button
+            size="sm"
             variant="destructive"
             disabled={pending}
             onClick={() => {
@@ -113,7 +137,7 @@ export function GuestsManager({ weddingId, groups }: { weddingId: string; groups
         <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">{t.empty}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="w-full min-w-[860px] text-sm">
             <thead className="bg-muted/50 text-left text-muted-foreground">
               <tr>
                 <th className="w-10 px-3 py-3">
@@ -126,6 +150,7 @@ export function GuestsManager({ weddingId, groups }: { weddingId: string; groups
                 </th>
                 <th className="px-3 py-3 font-medium">{t.columns.group}</th>
                 <th className="px-3 py-3 font-medium">{t.columns.phone}</th>
+                <th className="px-3 py-3 font-medium">{t.consent.column}</th>
                 <th className="px-3 py-3 font-medium">{t.columns.seats}</th>
                 <th className="px-3 py-3 font-medium">{t.columns.tags}</th>
                 <th className="px-3 py-3 font-medium">{t.columns.status}</th>
@@ -145,6 +170,9 @@ export function GuestsManager({ weddingId, groups }: { weddingId: string; groups
                     {g.people.length > 0 && <p className="text-xs text-muted-foreground">{g.people.join(", ")}</p>}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap tabular-nums">{g.phone_e164 ?? "—"}</td>
+                  <td className={cn("px-3 py-2 text-xs whitespace-nowrap", g.opted_out ? "text-destructive" : !g.consent && "text-muted-foreground")}>
+                    {!g.phone_e164 ? "—" : g.opted_out ? t.consent.optedOut : g.consent ? t.consent.yes : t.consent.no}
+                  </td>
                   <td className="px-3 py-2 tabular-nums">
                     {g.status === "confirmado" ? `${g.attending_count}/` : ""}
                     {g.seats_allocated}
@@ -185,19 +213,19 @@ export function GuestsManager({ weddingId, groups }: { weddingId: string; groups
         </div>
       )}
 
-      <GroupDialog weddingId={weddingId} group={editing} onClose={() => setEditing(null)} />
+      <GroupDialog weddingId={weddingId} country={country} group={editing} onClose={() => setEditing(null)} />
     </div>
   );
 }
 
-function GroupDialog({ weddingId, group, onClose }: { weddingId: string; group: GroupView | "new" | null; onClose: () => void }) {
+function GroupDialog({ weddingId, country, group, onClose }: { weddingId: string; country: string; group: GroupView | "new" | null; onClose: () => void }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const g = group && group !== "new" ? group : null;
   const f = t.form;
   return (
     <Dialog open={group !== null} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{g ? t.edit : t.add}</DialogTitle>
         </DialogHeader>
@@ -211,6 +239,8 @@ function GroupDialog({ weddingId, group, onClose }: { weddingId: string; group: 
               id: g?.id,
               displayName: fd.get("displayName"),
               phone: fd.get("phone"),
+              phoneCountry: fd.get("phoneCountry"),
+              waConsent: fd.get("waConsent") === "on",
               email: fd.get("email"),
               seats: fd.get("seats"),
               people: String(fd.get("people") ?? "").split("\n").map((x) => x.trim()).filter(Boolean),
@@ -242,6 +272,18 @@ function GroupDialog({ weddingId, group, onClose }: { weddingId: string; group: 
               <Label htmlFor="g-seats">{f.seats}</Label>
               <Input id="g-seats" name="seats" type="number" min={1} max={50} required defaultValue={g?.seats_allocated ?? 2} />
             </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="g-country">{f.phoneCountry}</Label>
+            <PhoneCountrySelect id="g-country" name="phoneCountry" defaultValue={country} />
+            <p className="text-xs text-muted-foreground">{f.phoneCountryHint}</p>
+          </div>
+          <div className="space-y-1">
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" name="waConsent" defaultChecked={g?.consent ?? false} className="mt-1" />
+              {t.consent.field}
+            </label>
+            <p className="text-xs text-muted-foreground">{t.consent.fieldHint}</p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="g-people">{f.people}</Label>

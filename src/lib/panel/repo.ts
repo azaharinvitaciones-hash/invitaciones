@@ -114,7 +114,7 @@ export async function getGroupDetail(tx: Tx, weddingId: string, groupId: string)
     ),
     tx.query<GroupDetail["messages"][number]>(
       `select id, status, channel, body, created_at, sent_at, read_at, (reminder_job_id is not null) as reminder
-       from public.messages where group_id = $1 and direction = 'saliente' order by created_at desc`,
+       from public.messages where group_id = $1 and direction = 'saliente' and not simulated order by created_at desc`,
       [groupId],
     ),
     tx.query<GroupDetail["history"][number]>(

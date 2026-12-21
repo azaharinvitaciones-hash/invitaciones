@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { pgArray, pgJson, type Tx } from "@/lib/db";
 import { zonedToUtc } from "@/lib/tz";
 import { slugify, splitCoupleNames, weddingSlug } from "@/lib/slug";
-import { toE164 } from "@/lib/phone";
+import { parseCountry, toE164 } from "@/lib/phone";
 import type { CountryCode } from "libphonenumber-js";
 import type { NormalizedGroup } from "@/lib/import/validate";
 import { defaultContent } from "./default-content";
@@ -457,12 +457,15 @@ export type GuestGroupRow = {
   table_name: string | null;
   invitation_sent_at: Date | null;
   first_opened_at: Date | null;
+  wa_consent_at: Date | null;
+  opted_out_at: Date | null;
 };
 
 export function listGroups(tx: Tx, weddingId: string) {
   return tx.query<GuestGroupRow>(
     `select g.id, g.display_name, g.phone_e164, g.email, g.seats_allocated, g.tags, g.language, g.internal_notes, g.token,
             r.status, r.attending_count, t.name as table_name, g.invitation_sent_at, g.first_opened_at,
+            g.wa_consent_at, g.opted_out_at,
             coalesce((select array_agg(x.full_name order by x.sort, x.created_at) from public.guests x
                       where x.group_id = g.id and x.full_name is not null), '{}') as people
      from public.guest_groups g
@@ -491,7 +494,7 @@ export async function saveGroup(
 ): Promise<string> {
   let phone: string | null = null;
   if (input.phone) {
-    const r = toE164(input.phone, country);
+    const r = toE164(input.phone, parseCountry(input.phoneCountry) ?? country);
     if (!r.ok) throw new Error("PHONE_INVALID");
     phone = r.e164;
     const { phones } = await existingKeys(tx, weddingId, input.id);
@@ -504,16 +507,23 @@ export async function saveGroup(
   if (id) {
     const rows = await tx.query<{ id: string }>(
       `update public.guest_groups set display_name = $2, phone_e164 = $3, email = $4, seats_allocated = $5, tags = $6::text[],
-         language = $7, internal_notes = $8
+         language = $7, internal_notes = $8,
+         -- Un número distinto necesita un consentimiento nuevo (lo refuerza el trigger guest_groups_wa).
+         wa_consent_at = case when $10::boolean is null then wa_consent_at
+                              when not $10::boolean or $3::text is null then null
+                              when wa_consent_at is null or phone_e164 is distinct from $3::text then clock_timestamp()
+                              else wa_consent_at end,
+         wa_consent_by = case when $10::boolean and (wa_consent_at is null or phone_e164 is distinct from $3::text) then auth.uid() else wa_consent_by end,
+         wa_consent_source = case when $10::boolean and (wa_consent_at is null or phone_e164 is distinct from $3::text) then 'panel' else wa_consent_source end
        where id = $1 and wedding_id = $9 returning id`,
-      [id, input.displayName, phone, input.email || null, input.seats, pgArray(input.tags), input.language ?? null, input.internalNotes || null, weddingId],
+      [id, input.displayName, phone, input.email || null, input.seats, pgArray(input.tags), input.language ?? null, input.internalNotes || null, weddingId, input.waConsent ?? null],
     );
     if (!rows.length) throw new Error("FORBIDDEN");
   } else {
     const rows = await tx.query<{ id: string }>(
-      `insert into public.guest_groups (wedding_id, display_name, phone_e164, email, seats_allocated, tags, language, internal_notes, source)
-       values ($1, $2, $3, $4, $5, $6::text[], $7, $8, 'manual') returning id`,
-      [weddingId, input.displayName, phone, input.email || null, input.seats, pgArray(input.tags), input.language ?? null, input.internalNotes || null],
+      `insert into public.guest_groups (wedding_id, display_name, phone_e164, email, seats_allocated, tags, language, internal_notes, source, wa_consent_at, wa_consent_by, wa_consent_source)
+       values ($1, $2, $3, $4, $5, $6::text[], $7, $8, 'manual', case when $9::boolean then now() end, auth.uid(), 'panel') returning id`,
+      [weddingId, input.displayName, phone, input.email || null, input.seats, pgArray(input.tags), input.language ?? null, input.internalNotes || null, input.waConsent ?? false],
     );
     id = rows[0]!.id;
   }
@@ -555,7 +565,7 @@ export async function addTagToGroups(tx: Tx, weddingId: string, ids: string[], t
 }
 
 /** Inserta grupos ya validados. Crea mesas por nombre si hace falta. Todo en la transacción del llamador. */
-export async function importGroups(tx: Tx, weddingId: string, groups: NormalizedGroup[]): Promise<number> {
+export async function importGroups(tx: Tx, weddingId: string, groups: NormalizedGroup[], opts: { waConsent?: boolean } = {}): Promise<number> {
   const tableIds = new Map<string, string>();
   for (const name of new Set(groups.map((g) => g.table).filter((t): t is string => Boolean(t)))) {
     const [row] = await tx.query<{ id: string }>(
@@ -569,9 +579,10 @@ export async function importGroups(tx: Tx, weddingId: string, groups: Normalized
   }
   for (const g of groups) {
     const [row] = await tx.query<{ id: string }>(
-      `insert into public.guest_groups (wedding_id, display_name, phone_e164, email, seats_allocated, tags, table_id, language, internal_notes, source)
-       values ($1, $2, $3, $4, $5, $6::text[], $7, $8, $9, 'import') returning id`,
-      [weddingId, g.display_name, g.phone_e164, g.email, g.seats_allocated, pgArray(g.tags), g.table ? tableIds.get(g.table) : null, g.language, g.internal_notes],
+      `insert into public.guest_groups (wedding_id, display_name, phone_e164, email, seats_allocated, tags, table_id, language, internal_notes, source,
+                                        wa_consent_at, wa_consent_by, wa_consent_source)
+       values ($1, $2, $3, $4, $5, $6::text[], $7, $8, $9, 'import', case when $10::boolean then now() end, auth.uid(), 'importacion') returning id`,
+      [weddingId, g.display_name, g.phone_e164, g.email, g.seats_allocated, pgArray(g.tags), g.table ? tableIds.get(g.table) : null, g.language, g.internal_notes, opts.waConsent ?? false],
     );
     for (const [i, name] of g.people.entries()) {
       await tx.query(

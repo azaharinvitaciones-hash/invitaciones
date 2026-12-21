@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const ADMIN = "aaaaaaaa-0000-4000-8000-000000000001";
 const WEDDING_A = "11111111-1111-4111-8111-111111111111";
-const SECRET = "dev-app-secret"; // .env.development.local
+const SECRET = "dev-app-secret"; // META_APP_SECRET del servidor de pruebas (playwright.config.ts)
 
 async function asAdmin(page: Page) {
   await page.context().addCookies([{ name: "dev_user", value: ADMIN, url: "http://localhost:3000" }]);
@@ -21,6 +21,7 @@ test("el admin envía invitaciones y ve los estados avanzar solos", async ({ pag
   await page.getByLabel("Nombre visible").fill(name);
   await page.getByLabel("Teléfono (WhatsApp)").fill(`310 ${String(Date.now()).slice(-7)}`);
   await page.getByLabel("Cupos").fill("2");
+  await page.getByLabel(/aceptó recibir mensajes/).check();
   await page.getByRole("button", { name: "Guardar" }).click();
   await expect(page.getByText("Grupo guardado")).toBeVisible();
 
@@ -28,7 +29,9 @@ test("el admin envía invitaciones y ve los estados avanzar solos", async ({ pag
   await expect(page.getByText(/Modo de prueba/)).toBeVisible();
   await page.getByRole("tab", { name: /Sin enviar/ }).click();
   await page.getByRole("checkbox", { name }).check();
-  await page.getByRole("button", { name: "Enviar a 1 grupo" }).click();
+  await page.getByRole("button", { name: "Enviar a 1 grupo" }).last().click();
+  await expect(page.getByRole("dialog").getByText("Se enviará a 1 grupo.")).toBeVisible();
+  await page.getByRole("button", { name: "Sí, enviar" }).click();
   await expect(page.getByText("1 en cola")).toBeVisible();
   const row = page.getByRole("row", { name: new RegExp(name) });
   await page.getByRole("tab", { name: /Todos/ }).click();
@@ -42,7 +45,7 @@ test("plan B: enlace wa.me con el texto listo y marcar como enviado", async ({ p
   await page.goto(`/admin/bodas/${WEDDING_A}/envios`);
   await page.getByRole("tab", { name: /Sin respuesta/ }).click();
   await page.getByRole("checkbox", { name: "Familia Ortiz" }).check();
-  await page.getByRole("button", { name: "Plan B: enlaces wa.me" }).click();
+  await page.getByRole("button", { name: "Plan B: enlaces wa.me" }).last().click();
   const link = page.getByRole("link", { name: "Abrir WhatsApp" });
   const href = await link.getAttribute("href");
   expect(href).toMatch(/^https:\/\/wa\.me\/57300555\d{4}\?text=/);

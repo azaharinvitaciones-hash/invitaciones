@@ -23,7 +23,7 @@ export default async function PanelGuestsPage({ params, searchParams }: PageProp
           {wedding.client_can_edit_guests ? "Puedes agregar invitaciones tú mismo o pedirnos que lo hagamos por ti." : t.readOnly}
         </p>
         <div className="flex w-full gap-2 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">
-          {wedding.client_can_edit_guests && <ClientGroupDialog weddingId={wedding.id} />}
+          {wedding.client_can_edit_guests && <ClientGroupDialog weddingId={wedding.id} country={wedding.country_code} />}
           <RequestChangeButton weddingId={wedding.id} defaultType="agregar_invitados" />
         </div>
       </div>

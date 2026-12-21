@@ -16,6 +16,7 @@ const NIGHT = AT("2027-03-26T03:00:00Z"); // 25 mar, 22:00 en Bogotá (fuera de 
 
 beforeEach(async () => {
   db = await createTestDb();
+  await q(`update public.wa_templates set approved_at = now()`);
 });
 
 async function counts() {
@@ -107,12 +108,12 @@ describe("cola de mensajes y webhook", () => {
     await q(`update public.guest_groups set invitation_sent_at = null where id = $1`, [g]);
     await q(
       `insert into public.messages (wedding_id, group_id, direction, status, phone_e164, template_id, body)
-       values ($1, $2, 'saliente', 'en_cola', '+573005550012', (select id from public.wa_templates where name = 'invitacion_boda'), 'hola')`,
+       select $1, g.id, 'saliente', 'en_cola', g.phone_e164, (select id from public.wa_templates where name = 'invitacion_boda'), 'hola' from public.guest_groups g where g.id = $2`,
       [WEDDING_A, g],
     );
     const now = new Date().toISOString();
-    const a = await q<{ id: string }>(`select * from public.claim_due_messages($1)`, [now]);
-    const b = await q(`select * from public.claim_due_messages($1)`, [now]);
+    const a = await q<{ id: string }>(`select * from public.claim_due_messages($1, 10, true)`, [now]);
+    const b = await q(`select * from public.claim_due_messages($1, 10, true)`, [now]);
     expect(a).toHaveLength(1);
     expect(b).toHaveLength(0); // bloqueado
     await q(`select public.complete_message($1, 'wamid.TEST1', null, $2)`, [a[0]!.id, now]);

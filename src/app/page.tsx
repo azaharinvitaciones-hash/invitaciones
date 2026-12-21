@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, Check, Clock, PenLine, Plus, ReceiptText, Shi
 import { getMessages } from "@/i18n";
 import { landing as t } from "@/landing/copy";
 import { loadLandingData } from "@/landing/data";
-import { salesLink, SALES_NUMBER } from "@/landing/whatsapp";
+import { salesLink } from "@/landing/whatsapp";
 import { flag, testimonials } from "@/landing/testimonials";
 import { Calculator, DemoShowcase, FloatingWhatsApp, Pricing, WeddingDateTool } from "@/landing/interactive";
 import { CountUp, HeroPhone } from "@/landing/motion";
@@ -86,12 +86,6 @@ export default async function LandingPage() {
 
   return (
     <div className="bg-background">
-      {process.env.NODE_ENV !== "production" && !SALES_NUMBER && (
-        <p className="bg-warning/30 px-4 py-2 text-center text-xs">
-          Falta el número de WhatsApp de ventas: define NEXT_PUBLIC_SALES_WHATSAPP (solo visible en desarrollo).
-        </p>
-      )}
-
       {/* Encabezado en verde bosque con la versión horizontal en negativo */}
       <header className="az-header dark-band sticky top-0 z-30 border-b border-champana/15 bg-bosque">
         <div className="az-header-content mx-auto flex h-[4.25rem] max-w-6xl items-center gap-4 px-4 sm:gap-8 sm:px-6">

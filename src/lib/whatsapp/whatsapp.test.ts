@@ -69,7 +69,7 @@ describe("webhook de Meta", () => {
       ],
     });
     expect(r.statuses.map((s) => s.status)).toEqual(["read", "failed"]);
-    expect(r.statuses[1]).toMatchObject({ errorCode: "131026", errorDetail: "Message undeliverable" });
+    expect(r.statuses[1]).toMatchObject({ errorCode: "131026", errorDetail: expect.stringContaining("no tiene WhatsApp") });
     expect(r.inbound[0]).toMatchObject({ phone: "+573005550005", waId: "wamid.in", body: "¡Ahí estaremos!" });
   });
 });

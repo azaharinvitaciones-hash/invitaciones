@@ -1,4 +1,4 @@
-import { SALES_NUMBER, salesLink } from "@/landing/whatsapp";
+import { salesLink } from "@/landing/whatsapp";
 
 /**
  * Datos del responsable que aparecen en el aviso de privacidad y en los términos.
@@ -23,8 +23,5 @@ export const company = {
   /** Fecha de la última actualización de estos textos. */
   lastUpdated: "15 de diciembre de 2026",
 };
-
-/** ¿Hay WhatsApp de contacto configurado (NEXT_PUBLIC_SALES_WHATSAPP)? */
-export const hasWhatsApp = SALES_NUMBER.length > 0;
 
 export const contactWhatsApp = () => salesLink(`Hola, tengo una consulta sobre mis datos personales en ${company.brand}.`);

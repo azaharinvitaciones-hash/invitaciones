@@ -101,6 +101,10 @@ export const guestGroupInputSchema = z.object({
   id: z.uuid().optional(),
   displayName: z.string().trim().min(1, "Escribe el nombre del grupo").max(120),
   phone: optionalText(30),
+  /** País del teléfono cuando no trae prefijo internacional. */
+  phoneCountry: z.string().regex(/^[A-Z]{2}$/).nullish(),
+  /** El invitado aceptó recibir mensajes. undefined = no cambiar. */
+  waConsent: z.boolean().optional(),
   email: z.union([z.email("Correo inválido"), z.literal("")]).optional().default(""),
   seats: z.coerce.number().int().min(1, "Mínimo 1").max(50, "Máximo 50"),
   people: z.array(z.string().trim().max(120)).max(50).default([]),

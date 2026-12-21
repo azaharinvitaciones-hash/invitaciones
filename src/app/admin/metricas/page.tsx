@@ -26,7 +26,7 @@ export default async function MetricsPage() {
       `select
          (select count(*) from public.weddings where not is_demo and status not in ('evento_pasado', 'archivada'))::int as active,
          (select coalesce(sum(s.people_confirmed), 0) from public.wedding_guest_stats s join public.weddings w on w.id = s.wedding_id where not w.is_demo)::int as people,
-         (select count(*) from public.messages m join public.weddings w on w.id = m.wedding_id where not w.is_demo and m.direction = 'saliente' and m.status <> 'en_cola')::int as sent,
+         (select count(*) from public.messages m join public.weddings w on w.id = m.wedding_id where not w.is_demo and m.direction = 'saliente' and m.status not in ('en_cola', 'fallido') and not m.simulated)::int as sent,
          (select round(100.0 * sum(s.confirmed_groups + s.declined_groups) / nullif(sum(s.groups), 0)) from public.wedding_guest_stats s join public.weddings w on w.id = s.wedding_id where not w.is_demo)::int as rate,
          (select count(*) from public.weddings where (is_demo or converted_from_demo_at is not null) and created_at > now() - interval '30 days')::int as demos30,
          (select count(*) from public.weddings where converted_from_demo_at > now() - interval '30 days')::int as converted30`,

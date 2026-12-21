@@ -77,7 +77,7 @@ export async function clientSaveGroupAction(weddingId: string, raw: unknown): Pr
   const r = await asUser(async (tx) => {
     const [w] = await tx.query<{ country_code: string }>(`select country_code from public.weddings where id = $1`, [weddingId]);
     if (!w) throw new Error("FORBIDDEN");
-    return saveGroup(tx, weddingId, parsed.data, w.country_code as CountryCode, { keepPeople: true });
+    return saveGroup(tx, weddingId, { ...parsed.data, waConsent: undefined }, w.country_code as CountryCode, { keepPeople: true });
   });
   if (r.ok) refresh();
   return r;

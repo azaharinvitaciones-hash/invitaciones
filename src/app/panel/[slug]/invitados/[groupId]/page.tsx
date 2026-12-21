@@ -105,7 +105,7 @@ export default async function GroupDetailPage({ params }: PageProps<"/panel/[slu
 
       <div className="flex flex-wrap gap-2">
         <RequestChangeButton weddingId={wedding.id} groupId={d.group.id} groupName={d.group.display_name} />
-        {wedding.client_can_edit_guests && <ClientGroupDialog weddingId={wedding.id} group={d.group} />}
+        {wedding.client_can_edit_guests && <ClientGroupDialog weddingId={wedding.id} country={wedding.country_code} group={d.group} />}
       </div>
     </div>
   );

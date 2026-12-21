@@ -6,13 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PhoneCountrySelect } from "@/components/admin/phone-country-select";
 import { getMessages } from "@/i18n";
 import { clientSaveGroupAction } from "@/app/panel/actions";
 
 type Group = { id: string; display_name: string; phone_e164: string | null; seats_allocated: number; tags: string[] };
 
 /** Alta/edición de invitados por la pareja (solo con el permiso activado por el equipo). */
-export function ClientGroupDialog({ weddingId, group }: { weddingId: string; group?: Group }) {
+export function ClientGroupDialog({ weddingId, country, group }: { weddingId: string; country: string; group?: Group }) {
   const t = getMessages();
   const f = t.admin.guests.form;
   const [open, setOpen] = useState(false);
@@ -38,6 +39,7 @@ export function ClientGroupDialog({ weddingId, group }: { weddingId: string; gro
                 id: group?.id,
                 displayName: fd.get("displayName"),
                 phone: fd.get("phone"),
+                phoneCountry: fd.get("phoneCountry"),
                 email: "",
                 seats: fd.get("seats"),
                 people: [],
@@ -65,6 +67,11 @@ export function ClientGroupDialog({ weddingId, group }: { weddingId: string; gro
               <Label htmlFor="cg-seats">{f.seats}</Label>
               <Input id="cg-seats" name="seats" type="number" min={1} max={50} required defaultValue={group?.seats_allocated ?? 2} className="h-11" />
             </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="cg-country">{f.phoneCountry}</Label>
+            <PhoneCountrySelect id="cg-country" name="phoneCountry" defaultValue={country} className="h-11" />
+            <p className="text-xs text-muted-foreground">{f.phoneCountryHint}</p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="cg-tags">{f.tags}</Label>

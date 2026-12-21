@@ -9,10 +9,12 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { getMessages } from "@/i18n";
 import { CUSTOM_MESSAGE_MAX, paramsFor, personalize, renderTemplate } from "@/lib/whatsapp/templates";
 import { customManualLinksAction, sendCustomMessageAction } from "@/app/admin/actions";
+import { toastResult } from "./toast-result";
 
 const t = getMessages().admin.whatsapp.custom;
+const ts = getMessages().admin.whatsapp.sends;
 
-export type CustomMessageContext = { templateBody: string | null; coupleTitle: string; siteUrl: string };
+export type CustomMessageContext = { templateId: string | null; templateBody: string | null; approved: boolean; coupleTitle: string; siteUrl: string };
 type Link = { id: string; display_name: string; phone_e164: string | null; text: string; url: string | null };
 
 /**
@@ -25,12 +27,17 @@ export function CustomMessage({
   sendableCount,
   selectedIds,
   sample,
+  live,
+  dailyLimit,
   onLinks,
   onSent,
 }: {
   weddingId: string;
   context: CustomMessageContext;
-  /** Grupos con teléfono y sin baja. */
+  /** Envíos reales activados (si no, se simula). */
+  live: boolean;
+  dailyLimit: number;
+  /** Grupos con teléfono, con aceptación y sin baja. */
   sendableCount: number;
   selectedIds: string[];
   /** Grupo de ejemplo para la vista previa. */
@@ -41,7 +48,8 @@ export function CustomMessage({
   const [message, setMessage] = useState<string>(t.defaultText);
   const [target, setTarget] = useState<"all" | "selected">("all");
   const [schedule, setSchedule] = useState("");
-  const [confirming, setConfirming] = useState(false);
+  /** ID del envío que se está confirmando: repetir el clic no crea otro. */
+  const [confirming, setConfirming] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
   if (!context.templateBody) {
@@ -50,6 +58,7 @@ export function CustomMessage({
 
   const count = target === "all" ? sendableCount : selectedIds.length;
   const tooLong = message.length > CUSTOM_MESSAGE_MAX;
+  const blocked = live && !context.approved;
   const canSend = message.trim().length > 0 && !tooLong && count > 0 && !pending;
   const apiTarget = target === "all" ? ("all" as const) : selectedIds;
 
@@ -106,7 +115,7 @@ export function CustomMessage({
           </label>
 
           <div className="flex flex-wrap gap-2">
-            <Button disabled={!canSend} onClick={() => setConfirming(true)}>
+            <Button disabled={!canSend || blocked} onClick={() => setConfirming(crypto.randomUUID())}>
               {pending ? getMessages().admin.whatsapp.sends.sending : schedule ? t.schedule(count) : t.send(count)}
             </Button>
             <Button
@@ -123,6 +132,7 @@ export function CustomMessage({
               {t.manual}
             </Button>
           </div>
+          {blocked && <p className="text-sm text-muted-foreground">{ts.notApproved}</p>}
         </div>
 
         <div className="space-y-1 text-sm">
@@ -133,24 +143,26 @@ export function CustomMessage({
         </div>
       </div>
 
-      <Dialog open={confirming} onOpenChange={setConfirming}>
+      <Dialog open={confirming !== null} onOpenChange={(o) => !o && setConfirming(null)}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t.confirmTitle}</DialogTitle>
-            <DialogDescription>{t.confirmBody(count, schedule || null)}</DialogDescription>
+            <DialogDescription>
+              {t.confirmBody(count, schedule || null)} {live ? ts.confirmLimit(dailyLimit) : ts.confirmMock}
+            </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirming(false)}>
+            <Button variant="outline" onClick={() => setConfirming(null)}>
               {t.cancel}
             </Button>
             <Button
               disabled={pending}
               onClick={() =>
                 start(async () => {
-                  const r = await sendCustomMessageAction(weddingId, apiTarget, message, schedule || null);
-                  setConfirming(false);
+                  const r = await sendCustomMessageAction(weddingId, apiTarget, message, schedule || null, confirming!);
+                  setConfirming(null);
                   if (!r.ok) return void toast.error(r.error);
-                  toast.success(getMessages().admin.whatsapp.sends.queued(r.data.queued, r.data.skipped));
+                  toastResult(r.data);
                   onSent();
                 })
               }

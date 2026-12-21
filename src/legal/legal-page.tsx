@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { LogoHorizontal, Filete } from "@/components/shared/brand";
-import { company, contactWhatsApp, hasWhatsApp } from "./company";
+import { company, contactWhatsApp } from "./company";
 
 export type LegalSection = { id: string; title: string; body: ReactNode };
 
@@ -65,11 +65,9 @@ export function LegalPage({
         <nav aria-label="Páginas legales" className="flex flex-wrap gap-x-6 *:inline-flex *:min-h-11 *:items-center">
           <Link href="/" className="hover:text-foreground">Inicio</Link>
           <Link href={other.href} className="hover:text-foreground">{other.label}</Link>
-          {hasWhatsApp && (
-            <a href={contactWhatsApp()} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
-              WhatsApp
-            </a>
-          )}
+          <a href={contactWhatsApp()} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">
+            WhatsApp
+          </a>
         </nav>
       </footer>
     </main>
@@ -84,13 +82,12 @@ export function ContactBlock() {
   if (company.taxId) rows.push(["Identificación", company.taxId]);
   if (company.address) rows.push(["Domicilio", company.address]);
   if (company.email) rows.push(["Correo", <a key="e" href={`mailto:${company.email}`}>{company.email}</a>]);
-  if (hasWhatsApp)
-    rows.push([
-      "WhatsApp",
-      <a key="w" href={contactWhatsApp()} target="_blank" rel="noopener noreferrer">
-        Escríbenos por WhatsApp
-      </a>,
-    ]);
+  rows.push([
+    "WhatsApp",
+    <a key="w" href={contactWhatsApp()} target="_blank" rel="noopener noreferrer">
+      Escríbenos por WhatsApp
+    </a>,
+  ]);
   const missing = !company.legalName || !company.email;
   return (
     <>

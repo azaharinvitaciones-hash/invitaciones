@@ -22,7 +22,7 @@ We sell the resolved guest list, not a pretty invitation. One-time payment in US
 
 ## Operating Context
 
-Sales happen entirely over WhatsApp (every CTA opens a chat with `NEXT_PUBLIC_SALES_WHATSAPP`). Invitations are opened from WhatsApp links on phones; the envelope + wax seal is the first moment. Prices, plans, add-ons, templates and exchange rates come from the database.
+Sales happen entirely over WhatsApp (every CTA opens a chat with `SALES_NUMBER` in `src/landing/whatsapp.ts`). Invitations are opened from WhatsApp links on phones; the envelope + wax seal is the first moment. Prices, plans, add-ons, templates and exchange rates come from the database.
 
 ## Capabilities and Constraints
 

@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import type { CountryCode } from "libphonenumber-js";
 import { siteUrl } from "@/lib/env";
+import { parseCountry } from "@/lib/phone";
 import { requireStaff, requireSuperAdmin } from "@/lib/auth/session";
 import { ensureClientUser } from "@/lib/auth/invite";
 import { withUser } from "@/lib/db";
@@ -190,16 +191,19 @@ export async function importGroupsAction(
   weddingId: string,
   rows: string[][],
   mapping: ColumnMapping,
+  opts: { country: string; waConsent: boolean },
 ): Promise<ActionResult<{ imported: number; skipped: number }>> {
   if (!Array.isArray(rows) || rows.length > 5000) return invalid();
   const user = await requireStaff();
   const country = await weddingCountry(weddingId, user.id);
   if (!country) return { ok: false, error: errorText("FORBIDDEN") };
+  const chosen = parseCountry(opts?.country);
+  if (!chosen) return invalid();
   const res = await staffAction(async (tx) => {
     const existing = await repo.existingKeys(tx, weddingId);
-    const v = validateRows(rows, mapping, { defaultCountry: country, existingPhones: existing.phones, existingNames: existing.names });
+    const v = validateRows(rows, mapping, { defaultCountry: chosen, existingPhones: existing.phones, existingNames: existing.names });
     const groups = v.rows.flatMap((r) => (r.data ? [r.data] : []));
-    await repo.importGroups(tx, weddingId, groups);
+    await repo.importGroups(tx, weddingId, groups, { waConsent: opts.waConsent === true });
     return { imported: groups.length, skipped: v.rows.length - groups.length };
   });
   if (res.ok) refresh();
@@ -227,39 +231,73 @@ export async function updateRequestAction(
 // WhatsApp: envíos, recordatorios y bandeja
 // ---------------------------------------------------------------------------
 const uuidList = z.array(z.uuid()).max(2000);
+const scheduledSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/).nullable();
+type QueueResult = import("@/lib/whatsapp/queue").QueueResult;
+
+/**
+ * Encola con las reglas comunes a todos los envíos: modo (real o simulado), programación e idempotencia.
+ * Después envía lo que quepa ahora; el resto lo sigue enviando el programador.
+ */
+async function sendWith(
+  weddingId: string,
+  scheduledLocal: string | null,
+  requestId: string,
+  run: (tx: import("@/lib/db").Tx, o: import("@/lib/whatsapp/queue").QueueOptions) => Promise<QueueResult>,
+): Promise<ActionResult<QueueResult>> {
+  if (!z.uuid().safeParse(weddingId).success || !z.uuid().safeParse(requestId).success || !scheduledSchema.safeParse(scheduledLocal).success) return invalid();
+  const { sendMode } = await import("@/lib/whatsapp/config");
+  const mode = sendMode();
+  const res = await staffAction(async (tx) => {
+    // ¿Este usuario gestiona ESTA boda? (además de la RLS)
+    const [can] = await tx.query<{ ok: boolean; timezone: string | null }>(
+      `select public.is_staff_of($1) as ok, (select timezone from public.weddings where id = $1) as timezone`,
+      [weddingId],
+    );
+    if (!can?.ok || !can.timezone) throw new Error("FORBIDDEN");
+    if (mode === "misconfigured") throw new Error("WHATSAPP_MISCONFIGURED");
+    let scheduledFor: Date | null = null;
+    if (scheduledLocal) {
+      const [date, time] = scheduledLocal.split("T");
+      const { zonedToUtc } = await import("@/lib/tz");
+      scheduledFor = zonedToUtc(date!, time!.slice(0, 5), can.timezone);
+    }
+    return run(tx, { scheduledFor, simulated: mode !== "live", requestId });
+  });
+  if (!res.ok) return res;
+  if (!scheduledLocal && res.data.queued) {
+    const { dispatchQueue } = await import("@/lib/whatsapp/dispatch");
+    // Ya está en la cola: si esto falla, lo retoma el programador.
+    await dispatchQueue().catch((err) => console.error("[whatsapp] envío inmediato:", (err as Error).message));
+  }
+  refresh();
+  return res;
+}
 
 export async function queueInvitationsAction(
   weddingId: string,
   groupIds: string[],
   templateId: string,
   scheduledLocal: string | null,
-): Promise<ActionResult<{ queued: number; skipped: number }>> {
-  if (!uuidList.safeParse(groupIds).success || !z.uuid().safeParse(templateId).success) return invalid();
+  requestId: string,
+): Promise<ActionResult<QueueResult>> {
+  if (!uuidList.min(1).safeParse(groupIds).success || !z.uuid().safeParse(templateId).success) return invalid();
   const { queueInvitations } = await import("@/lib/whatsapp/queue");
-  const res = await staffAction(async (tx) => {
-    let scheduledFor: Date | null = null;
-    if (scheduledLocal) {
-      const [w] = await tx.query<{ timezone: string }>(`select timezone from public.weddings where id = $1`, [weddingId]);
-      const [date, time] = scheduledLocal.split("T");
-      const { zonedToUtc } = await import("@/lib/tz");
-      scheduledFor = zonedToUtc(date!, time!.slice(0, 5), w!.timezone);
-    }
-    return { ...(await queueInvitations(tx, weddingId, groupIds, templateId, scheduledFor)), scheduledFor };
+  return sendWith(weddingId, scheduledLocal || null, requestId, (tx, o) => queueInvitations(tx, weddingId, groupIds, templateId, o));
+}
+
+/** Reintenta los fallidos. `force` (un solo grupo): también el que quedó sin confirmar, ya revisado por una persona. */
+export async function retryFailedAction(weddingId: string, groupIds: string[], requestId: string, force = false): Promise<ActionResult<QueueResult>> {
+  if (!uuidList.min(1).safeParse(groupIds).success || (force && groupIds.length !== 1)) return invalid();
+  const { releaseUncertain, retryFailed } = await import("@/lib/whatsapp/queue");
+  return sendWith(weddingId, null, requestId, async (tx, o) => {
+    if (force) await releaseUncertain(tx, weddingId, groupIds[0]!);
+    return retryFailed(tx, weddingId, groupIds, o);
   });
-  if (!res.ok) return res;
-  // Envío inmediato (si no está programado). Lo programado lo envía el cron.
-  if (!res.data.scheduledFor) {
-    const { dispatchQueue } = await import("@/lib/whatsapp/dispatch");
-    await dispatchQueue();
-  }
-  refresh();
-  return { ok: true, data: { queued: res.data.queued, skipped: res.data.skipped } };
 }
 
 const customMessageSchema = z.object({
   target: z.union([z.literal("all"), uuidList.min(1)]),
   message: z.string().trim().min(1).max(700),
-  scheduledLocal: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/).nullable(),
 });
 
 /**
@@ -271,33 +309,41 @@ export async function sendCustomMessageAction(
   target: "all" | string[],
   message: string,
   scheduledLocal: string | null,
-): Promise<ActionResult<{ queued: number; skipped: number }>> {
-  const parsed = customMessageSchema.safeParse({ target, message, scheduledLocal: scheduledLocal || null });
-  if (!parsed.success || !z.uuid().safeParse(weddingId).success) return invalid();
-  const input = parsed.data;
+  requestId: string,
+): Promise<ActionResult<QueueResult>> {
+  const parsed = customMessageSchema.safeParse({ target, message });
+  if (!parsed.success) return invalid();
   const { queueCustomMessage } = await import("@/lib/whatsapp/queue");
-  const res = await staffAction(async (tx) => {
-    let scheduledFor: Date | null = null;
-    if (input.scheduledLocal) {
-      const [w] = await tx.query<{ timezone: string }>(`select timezone from public.weddings where id = $1`, [weddingId]);
-      const [date, time] = input.scheduledLocal.split("T");
-      const { zonedToUtc } = await import("@/lib/tz");
-      scheduledFor = zonedToUtc(date!, time!.slice(0, 5), w!.timezone);
-    }
-    return { ...(await queueCustomMessage(tx, weddingId, input.target, input.message, scheduledFor)), scheduledFor };
-  });
-  if (!res.ok) return res;
-  if (!res.data.scheduledFor && res.data.queued) {
-    const { dispatchQueue } = await import("@/lib/whatsapp/dispatch");
-    await dispatchQueue();
+  return sendWith(weddingId, scheduledLocal || null, requestId, (tx, o) => queueCustomMessage(tx, weddingId, parsed.data.target, parsed.data.message, o));
+}
+
+/** El equipo registra que estos invitados aceptaron recibir mensajes (o lo retira). */
+export async function setConsentAction(weddingId: string, groupIds: string[], value: boolean): Promise<ActionResult<number>> {
+  if (!uuidList.min(1).safeParse(groupIds).success || typeof value !== "boolean") return invalid();
+  const { setConsent } = await import("@/lib/whatsapp/queue");
+  const res = await staffAction((tx) => setConsent(tx, weddingId, groupIds, value));
+  if (res.ok) refresh();
+  return res;
+}
+
+/** Marca una plantilla como aprobada por Meta. Sin esto no se usa en envíos reales. Solo super admin. */
+export async function setTemplateApprovedAction(templateId: string, approved: boolean): Promise<ActionResult> {
+  if (!z.uuid().safeParse(templateId).success || typeof approved !== "boolean") return invalid();
+  const user = await requireSuperAdmin();
+  try {
+    await withUser(user.id, (tx) =>
+      tx.query(`update public.wa_templates set approved_at = case when $2::boolean then coalesce(approved_at, now()) end where id = $1`, [templateId, approved]),
+    );
+    refresh();
+    return { ok: true, data: null };
+  } catch {
+    return { ok: false, error: errorText("FORBIDDEN") };
   }
-  refresh();
-  return { ok: true, data: { queued: res.data.queued, skipped: res.data.skipped } };
 }
 
 export async function customManualLinksAction(weddingId: string, target: "all" | string[], message: string) {
   type Links = Awaited<ReturnType<typeof import("@/lib/whatsapp/queue").customManualLinks>>;
-  const parsed = customMessageSchema.safeParse({ target, message, scheduledLocal: null });
+  const parsed = customMessageSchema.safeParse({ target, message });
   if (!parsed.success) return invalid<Links>();
   const { customManualLinks } = await import("@/lib/whatsapp/queue");
   return staffAction((tx) => customManualLinks(tx, weddingId, parsed.data.target, parsed.data.message));
@@ -369,27 +415,32 @@ export async function replyInboxAction(weddingId: string, threadId: string, body
   const text = body.trim().slice(0, 4000);
   if (!text) return invalid();
   const thread = await staffAction(async (tx) => {
-    const [t] = await tx.query<{ phone_e164: string; group_id: string | null; last_in: Date | null }>(
+    const [t] = await tx.query<{ phone_e164: string; group_id: string | null; last_in: Date | null; opted_out: boolean }>(
       `select t.phone_e164, t.group_id,
+              exists (select 1 from public.guest_groups g where g.id = t.group_id and g.opted_out_at is not null) as opted_out,
               (select max(m.created_at) from public.messages m where m.wedding_id = t.wedding_id and m.phone_e164 = t.phone_e164 and m.direction = 'entrante') as last_in
        from public.inbox_threads t where t.id = $1 and t.wedding_id = $2`,
       [threadId, weddingId],
     );
     if (!t) throw new Error("FORBIDDEN");
+    if (t.opted_out) throw new Error("OPTED_OUT");
     return t;
   });
   if (!thread.ok) return thread;
   if (!thread.data.last_in || Date.now() - new Date(thread.data.last_in).getTime() > 24 * 3600 * 1000) {
     return { ok: false, error: (await import("@/i18n")).getMessages().admin.whatsapp.inbox.outside24h };
   }
+  const { sendMode } = await import("@/lib/whatsapp/config");
+  const mode = sendMode();
+  if (mode === "misconfigured") return { ok: false, error: errorText("WHATSAPP_MISCONFIGURED") };
   const { getProvider } = await import("@/lib/whatsapp/provider");
-  const sent = await (await getProvider()).sendText({ to: thread.data.phone_e164, body: text });
+  const sent = await (await getProvider(mode === "live" ? "meta" : "mock")).sendText({ to: thread.data.phone_e164, body: text });
   if (!sent.ok) return { ok: false, error: sent.error };
   const res = await staffAction((tx) =>
     tx.query(
-      `insert into public.messages (wedding_id, group_id, direction, channel, status, phone_e164, wa_message_id, body, sent_at, created_by)
-       values ($1, $2, 'saliente', 'whatsapp_api', 'enviado', $3, $4, $5, now(), auth.uid())`,
-      [weddingId, thread.data.group_id, thread.data.phone_e164, sent.waId, text],
+      `insert into public.messages (wedding_id, group_id, direction, channel, status, phone_e164, wa_message_id, body, sent_at, created_by, simulated)
+       values ($1, $2, 'saliente', 'whatsapp_api', 'enviado', $3, $4, $5, now(), auth.uid(), $6)`,
+      [weddingId, thread.data.group_id, thread.data.phone_e164, sent.waId, text, mode !== "live"],
     ),
   );
   if (res.ok) refresh();
@@ -414,13 +465,13 @@ export async function addQuickReplyAction(weddingId: string, title: string, body
   return res.ok ? { ok: true, data: null } : res;
 }
 
-/** SOLO con el proveedor simulado: inyecta un mensaje entrante como si llegara por el webhook. */
+/** SOLO con la base local: inyecta un mensaje entrante. En producción podría dar de baja a un invitado real. */
 export async function simulateInboundAction(phone: string, body: string): Promise<ActionResult> {
   await requireStaff();
-  const { providerName } = await import("@/lib/whatsapp/provider");
-  if (providerName() !== "mock") return { ok: false, error: errorText("FORBIDDEN") };
+  const { usingLocalDb } = await import("@/lib/invitation/backend");
+  if (!usingLocalDb) return { ok: false, error: errorText("FORBIDDEN") };
   const { toE164 } = await import("@/lib/phone");
-  const p = toE164(phone, "CO");
+  const p = toE164(phone);
   if (!p.ok) return { ok: false, error: errorText("PHONE_INVALID") };
   const { recordInboundEvents } = await import("@/lib/whatsapp/dispatch");
   const { randomUUID } = await import("node:crypto");

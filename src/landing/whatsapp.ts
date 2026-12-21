@@ -1,8 +1,8 @@
 /**
- * Enlace a WhatsApp de ventas. Número en NEXT_PUBLIC_SALES_WHATSAPP (solo dígitos con código de país,
- * p. ej. 573001234567). Sin número, wa.me abre WhatsApp para elegir el contacto (aviso en desarrollo).
+ * WhatsApp de ventas: ÚNICO lugar donde se define. Solo dígitos y con indicativo de país (57 = Colombia);
+ * sin el indicativo, wa.me abre un número que no existe.
  */
-export const SALES_NUMBER = (process.env.NEXT_PUBLIC_SALES_WHATSAPP ?? "").replace(/\D/g, "");
+export const SALES_NUMBER = "573044926927";
 
 export function salesLink(text: string): string {
   return `https://wa.me/${SALES_NUMBER}?text=${encodeURIComponent(text)}`;

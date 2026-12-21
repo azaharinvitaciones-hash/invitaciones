@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { CountryCode } from "libphonenumber-js";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { PhoneCountrySelect } from "@/components/admin/phone-country-select";
 import { getMessages } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { guessMapping, IMPORT_FIELDS, validateRows, type ColumnMapping, type ImportField } from "@/lib/import/validate";
@@ -16,20 +17,20 @@ const REQUIRED: ImportField[] = ["display_name", "seats"];
 
 export function Importer({
   weddingId,
-  country,
-  countryName,
+  country: weddingCountry,
   existingPhones,
   existingNames,
 }: {
   weddingId: string;
   country: CountryCode;
-  countryName: string;
   existingPhones: string[];
   existingNames: string[];
 }) {
   const router = useRouter();
   const [sheet, setSheet] = useState<{ name: string; headers: string[]; rows: string[][] } | null>(null);
   const [mapping, setMapping] = useState<ColumnMapping>({});
+  const [country, setCountry] = useState<CountryCode>(weddingCountry);
+  const [consent, setConsent] = useState(false);
   const [onlyProblems, setOnlyProblems] = useState(false);
   const [parsing, startParse] = useTransition();
   const [importing, startImport] = useTransition();
@@ -83,9 +84,12 @@ export function Importer({
         <>
           <section className="space-y-3 rounded-xl border bg-card p-5">
             <h3 className="font-medium">{t.mapping}</h3>
-            <p className="text-sm text-muted-foreground">
-              {t.mappingHint} {t.defaultCountry(countryName)}
-            </p>
+            <div className="max-w-sm space-y-1 text-sm">
+              <label htmlFor="import-country">{t.phoneCountry}</label>
+              <PhoneCountrySelect id="import-country" value={country} onChange={(e) => setCountry(e.target.value as CountryCode)} />
+              <p className="text-xs text-muted-foreground">{t.phoneCountryHint}</p>
+            </div>
+            <p className="text-sm text-muted-foreground">{t.mappingHint}</p>
             <div className="grid gap-3 sm:grid-cols-3">
               {IMPORT_FIELDS.map((field) => (
                 <label key={field} className="space-y-1 text-sm">
@@ -161,6 +165,13 @@ export function Importer({
                 </tbody>
               </table>
             </div>
+            <div className="space-y-1">
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-1" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                {t.consent}
+              </label>
+              <p className="text-xs text-muted-foreground">{t.consentHint}</p>
+            </div>
             <div className="flex justify-end gap-2">
               <Button asChild variant="outline">
                 <Link href={`/admin/bodas/${weddingId}/invitados`}>{getMessages().common.back}</Link>
@@ -169,7 +180,7 @@ export function Importer({
                 disabled={!result.valid || importing}
                 onClick={() =>
                   startImport(async () => {
-                    const r = await importGroupsAction(weddingId, sheet.rows, mapping);
+                    const r = await importGroupsAction(weddingId, sheet.rows, mapping, { country, waConsent: consent });
                     if (!r.ok) return void toast.error(r.error);
                     toast.success(t.done(r.data.imported));
                     router.push(`/admin/bodas/${weddingId}/invitados`);

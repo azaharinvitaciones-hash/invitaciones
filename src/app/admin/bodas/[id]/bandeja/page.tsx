@@ -1,6 +1,6 @@
 import { requireStaff } from "@/lib/auth/session";
 import { withUser } from "@/lib/db";
-import { providerName } from "@/lib/whatsapp/provider";
+import { usingLocalDb } from "@/lib/invitation/backend";
 import { ProviderBanner } from "@/components/admin/provider-banner";
 import { LiveRefresh } from "@/components/panel/live-refresh";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -52,7 +52,7 @@ export default async function InboxPage({ params, searchParams }: PageProps<"/ad
           label: new Intl.DateTimeFormat("es", { dateStyle: "short", timeStyle: "short", hour12: true, timeZone: data.w.timezone }).format(new Date(m.created_at)),
         }))}
         quickReplies={data.quickReplies}
-        mock={providerName() === "mock"}
+        mock={usingLocalDb}
       />
     </div>
   );

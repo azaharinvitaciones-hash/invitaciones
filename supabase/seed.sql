@@ -128,17 +128,17 @@ on conflict (code) do update set
 -- ---------------------------------------------------------------------------
 -- Plantillas de WhatsApp (los nombres deben coincidir con los aprobados en Meta)
 -- ---------------------------------------------------------------------------
-insert into public.wa_templates (name, language, purpose, body_preview, variables)
+insert into public.wa_templates (name, language, purpose, body_preview, variables, button_variable)
 values
   ('invitacion_boda', 'es', 'invitacion',
-   'Hola {{1}}, {{2}} tienen el gusto de invitarte a su boda. Abre tu invitación aquí: {{3}}',
-   '["nombre_grupo", "pareja", "enlace"]'),
+   'Hola {{1}}, {{2}} tienen el gusto de invitarte a su boda el {{3}}. En tu invitación encontrarás todos los detalles y podrás confirmar tu asistencia.',
+   '["nombre_grupo", "pareja", "fecha_boda"]', 'ruta_invitacion'),
   ('recordatorio_rsvp', 'es', 'recordatorio',
    'Hola {{1}}, {{2}} esperan tu respuesta antes del {{3}}. Confirma aquí: {{4}}',
-   '["nombre_grupo", "pareja", "fecha_limite", "enlace"]'),
+   '["nombre_grupo", "pareja", "fecha_limite", "enlace"]', null),
   ('mensaje_personalizado', 'es', 'invitacion',
    E'Hola {{1}},\n\n{{2}}\n\nAbre tu invitación aquí: {{3}}\n\n¡Te esperamos!',
-   '["nombre_grupo", "mensaje", "enlace"]')
+   '["nombre_grupo", "mensaje", "enlace"]', null)
 on conflict (name, language) do nothing;
 
 -- =============================================================================
@@ -258,11 +258,11 @@ begin
     ) as t(ord, display_name, seats, tags, st, people, menus, allergy, message, opened)
   loop
     insert into public.guest_groups (wedding_id, display_name, seats_allocated, tags, phone_e164, source,
-                                     invitation_sent_at, first_opened_at)
+                                     wa_consent_at, wa_consent_source, invitation_sent_at, first_opened_at)
     values (
       wid, rec.display_name, rec.seats, rec.tags,
       '+57300555' || lpad(rec.ord::text, 4, '0'), 'seed',
-      now() - interval '10 days',
+      now() - interval '11 days', 'seed', now() - interval '10 days',
       case when rec.opened then now() - interval '10 days' + (rec.ord || ' hours')::interval end
     )
     returning id into gid;

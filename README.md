@@ -73,7 +73,7 @@ Con el correo de la pareja A verás solo *Valentina & Andrés*.
 `/` es la landing comercial (estática, revalida cada hora). Estructura y tono según
 [docs/landing-referencia.md](docs/landing-referencia.md); textos en [src/landing/copy.ts](src/landing/copy.ts).
 
-- Todos los botones van a WhatsApp de ventas: define `NEXT_PUBLIC_SALES_WHATSAPP` (dígitos con código de país).
+- Todos los botones van al WhatsApp de ventas: el número se define solo en `src/landing/whatsapp.ts` (dígitos con indicativo).
 - Precios, complementos y plantillas visibles salen de la base (editables en `/admin/planes` y `/admin/plantillas`).
 - Equivalente en moneda local: según la zona horaria del visitante, con el tipo de cambio de `/admin/paises`.
 - Testimonios: solo reales, en [src/landing/testimonials.ts](src/landing/testimonials.ts). Vacío = la sección no aparece.
@@ -96,24 +96,54 @@ En local, la boda de Valentina & Andrés tiene PIN de check-in **1234**.
 
 ## WhatsApp
 
-Sin credenciales, todo funciona con un **proveedor simulado** (no envía nada; simula entregado → leído y permite
-simular mensajes entrantes en la bandeja). Para conectar WhatsApp Business (Meta):
+Todo pasa por la cola de `messages`; el código está en `src/lib/whatsapp` y las reglas en
+`supabase/migrations/20261220000100_whatsapp_cloud.sql`. Con `WHATSAPP_SEND_ENABLED` distinto de `true` se
+**simula**: no se llama a Meta, el mensaje queda marcado como simulado y el invitado sigue «Sin enviar».
 
-1. En Meta for Developers: app de tipo *Business* con el producto **WhatsApp**; número de teléfono verificado.
-2. Variables (`.env.local` y Vercel): `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN` (token permanente de un
-   usuario del sistema), `WHATSAPP_APP_SECRET` y `WHATSAPP_VERIFY_TOKEN` (inventado por ti).
-3. **Webhook**: URL `https://TU-DOMINIO/api/webhooks/whatsapp`, token de verificación = `WHATSAPP_VERIFY_TOKEN`;
-   suscribir el campo `messages` (trae estados y mensajes entrantes). Se rechaza todo lo que no traiga la firma.
-4. **Plantillas** (WhatsApp Manager → Plantillas), categoría *Utility*, idioma español, con exactamente estos nombres
-   y variables (están en la tabla `wa_templates`):
-   - `invitacion_boda`: «Hola {{1}}, {{2}} tienen el gusto de invitarte a su boda. Abre tu invitación aquí: {{3}}»
-   - `recordatorio_rsvp`: «Hola {{1}}, {{2}} esperan tu respuesta antes del {{3}}. Confirma aquí: {{4}}»
-5. **Programador** (recordatorios y envíos programados): cada 5 minutos a `/api/cron/tick` con
-   `Authorization: Bearer CRON_SECRET`. Con Supabase: [`supabase/cron.sql.example`](supabase/cron.sql.example)
-   (pg_cron + pg_net). En local: botón «Ejecutar ahora» en Recordatorios.
+### Puesta en marcha
 
-Reglas que garantiza la base (con pruebas): recordatorios solo a pendientes, dentro del horario permitido en la zona
-del invitado, nunca dos veces por la misma regla, con reintentos limitados; la palabra **BAJA** da de baja al invitado.
+1. **Base de datos (primero).** En Supabase → SQL Editor, ejecuta completo
+   `supabase/migrations/20261220000100_whatsapp_cloud.sql`. No borra datos. Hazlo antes de desplegar.
+2. **Token.** Meta Business → Configuración → Usuarios del sistema: crea uno, asígnale la app y la cuenta de WhatsApp
+   con control total, y genera un token que no caduque con `whatsapp_business_messaging` y `whatsapp_business_management`.
+3. **Vercel** → Settings → Environment Variables (Production): las del bloque WhatsApp de `.env.example`, con
+   `WHATSAPP_SEND_ENABLED=false`. Marca como *Sensitive* el token, el app secret y el token de verificación. Despliega.
+4. **Webhook.** Meta for Developers → tu app → WhatsApp → Configuración: URL
+   `https://invitacionesazahar.vercel.app/api/webhooks/whatsapp`, el mismo token de verificación, y suscribe el
+   campo `messages` (trae estados y respuestas).
+5. **Suscribir la app a la cuenta de WhatsApp.** Sin esto el webhook se verifica, pero no llegan eventos. En tu
+   terminal, con el token en la variable `WHATSAPP_ACCESS_TOKEN` (no lo pegues en un chat):
+   ```bash
+   curl -X POST "https://graph.facebook.com/v27.0/2635201220320385/subscribed_apps" -H "Authorization: Bearer $WHATSAPP_ACCESS_TOKEN"
+   curl "https://graph.facebook.com/v27.0/2635201220320385/subscribed_apps" -H "Authorization: Bearer $WHATSAPP_ACCESS_TOKEN"
+   ```
+   La primera responde `{"success":true}`; la segunda debe mostrar la app 1076991944774937.
+6. **Programador** cada 5 minutos a `/api/cron/tick` con `Authorization: Bearer CRON_SECRET`:
+   [`supabase/cron.sql.example`](supabase/cron.sql.example) (pg_cron + pg_net). Sin él, lo que queda en cola por el
+   límite diario, lo programado y los reintentos no salen.
+7. **Plantilla.** Cuando Meta la apruebe, un super admin la marca en Envíos → «Plantillas en Meta».
+8. **Activar.** `WHATSAPP_SEND_ENABLED=true` y volver a desplegar. Prueba primero con un invitado que sea tu propio número.
+
+Para detener todo: `WHATSAPP_SEND_ENABLED=false` y desplegar. Los mensajes reales pendientes esperan en la cola.
+
+### Plantillas (WhatsApp Manager; mismo nombre, idioma y texto que la tabla `wa_templates`)
+
+- `invitacion_boda` (Marketing, es): «Hola {{1}}, {{2}} tienen el gusto de invitarte a su boda el {{3}}. En tu invitación
+  encontrarás todos los detalles y podrás confirmar tu asistencia.» Botón URL dinámico `https://invitacionesazahar.vercel.app/{{1}}`;
+  se envía `i/<token>`.
+- `recordatorio_rsvp`: «Hola {{1}}, {{2}} esperan tu respuesta antes del {{3}}. Confirma aquí: {{4}}». Los recordatorios
+  están apagados hasta marcarla como aprobada.
+- `mensaje_personalizado`: ver la migración 1200.
+
+### Reglas que garantiza la base (con pruebas)
+
+- Solo se escribe a quien tiene la aceptación registrada; al cambiar el teléfono hay que registrarla de nuevo.
+- **BAJA** bloquea el número en todas las bodas y cancela lo que esté en cola. Para revertirla, solo si la persona lo pide,
+  borra su fila de `wa_opt_outs` y vacía `opted_out_at` en sus filas de `guest_groups`.
+- Una sola invitación vigente por invitado; repetir el clic no crea otro envío.
+- El límite diario cuenta 24 horas móviles y suma todas las bodas.
+- Solo se reintentan los errores temporales. Si Meta no respondió, queda «sin confirmar» hasta que alguien lo revise.
+- Los estados repetidos o desordenados no hacen retroceder un mensaje. Las respuestas nunca cambian la asistencia.
 
 ## Tiempo real del panel
 

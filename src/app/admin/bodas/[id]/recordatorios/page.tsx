@@ -1,6 +1,7 @@
 import { requireStaff } from "@/lib/auth/session";
 import { withUser } from "@/lib/db";
 import { listTemplates } from "@/lib/whatsapp/queue";
+import { sendMode } from "@/lib/whatsapp/config";
 import { ProviderBanner } from "@/components/admin/provider-banner";
 import { LiveRefresh } from "@/components/panel/live-refresh";
 import { isSupabaseConfigured } from "@/lib/env";
@@ -10,6 +11,7 @@ import { RemindersEditor } from "./reminders";
 
 // Depende de la sesión: siempre por request.
 export const instant = false;
+export const maxDuration = 60;
 
 type Job = { status: "programado" | "enviando" | "enviado" | "omitido" | "fallido"; display_name: string; days: number; run_after: Date; last_error: string | null };
 
@@ -36,6 +38,7 @@ export default async function RemindersPage({ params }: PageProps<"/admin/bodas/
   });
   const t = getMessages().admin.whatsapp.reminders;
   const enabled = data.w.features.wa_reminders === true;
+  const ready = sendMode() === "live" && data.templates.some((x) => x.purpose === "recordatorio" && x.approved);
   const counts = data.jobs.reduce<Record<string, number>>((acc, j) => ({ ...acc, [j.status]: (acc[j.status] ?? 0) + 1 }), {});
   return (
     <div className="space-y-4">
@@ -48,6 +51,7 @@ export default async function RemindersPage({ params }: PageProps<"/admin/bodas/
         {enabled && data.w.status !== "enviada" && <p className="text-sm text-muted-foreground">{t.mustBeSent}</p>}
       </div>
       {!enabled && <p className="rounded-lg bg-muted p-3 text-sm">{t.featureOff}</p>}
+      {enabled && !ready && <p className="rounded-lg bg-warning/20 p-3 text-sm">{t.needsTemplate}</p>}
       <RemindersEditor weddingId={id} rules={data.rules} window={data.w.reminder_window} templates={data.templates} disabled={!enabled} />
       <section className="space-y-2">
         <h3 className="font-medium">{t.jobs}</h3>

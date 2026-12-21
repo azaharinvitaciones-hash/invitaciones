@@ -1,6 +1,8 @@
 import { usingLocalDb } from "@/lib/invitation/backend";
 import { tick } from "@/lib/whatsapp/dispatch";
 
+export const maxDuration = 60;
+
 /**
  * Programador: envía la cola y los recordatorios. Lo llama pg_cron (vía pg_net) o Vercel Cron
  * cada 5 minutos con `Authorization: Bearer <CRON_SECRET>`. Es seguro llamarlo de más:
