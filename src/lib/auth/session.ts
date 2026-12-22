@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { devLoginEnabled } from "@/lib/invitation/backend";
 import { withUser } from "@/lib/db";
@@ -20,6 +21,9 @@ export const DEV_USER_COOKIE = "dev_user";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function currentUserId(): Promise<string | null> {
+  // La sesión siempre es de la petición. Declararlo antes de leerla evita que Next prerenderice
+  // y falle con el Date.now() que usa Supabase al validar el token.
+  await connection();
   // Selector de perfiles de prueba (base local o DEV_LOGIN=1).
   if (devLoginEnabled) {
     const id = (await cookies()).get(DEV_USER_COOKIE)?.value;

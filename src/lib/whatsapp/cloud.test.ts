@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { salesLink } from "@/landing/whatsapp";
 import { phoneDigits, toE164 } from "@/lib/phone";
-import { parseDailyLimit, sendMode } from "./config";
+import { parseDailyLimit, sendMode, whatsappConfig } from "./config";
 import { describeMetaError } from "./errors";
 import { MetaCloudProvider, templatePayload } from "./meta";
 import { getProvider } from "./provider";
@@ -111,6 +111,11 @@ describe("modo de envío", () => {
     expect(r.ok).toBe(true);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+  it("ignora comillas y espacios pegados por error en Vercel", () => {
+    vi.stubEnv("WHATSAPP_PHONE_NUMBER_ID", ' "1550016081529012" ');
+    vi.stubEnv("WHATSAPP_BUSINESS_ACCOUNT_ID", "'2635201220320385'");
+    expect(whatsappConfig()).toMatchObject({ phoneNumberId: "1550016081529012", businessAccountId: "2635201220320385" });
+  });
   it("un límite mal escrito no abre los envíos", () => {
     expect(parseDailyLimit("250")).toBe(250);
     expect(parseDailyLimit("0")).toBe(0);
@@ -183,6 +188,7 @@ describe("webhook", () => {
     expect(parseWebhook(payload("9", "1"), own).statuses).toMatchObject([{ waId: "w", ref: "ref" }]);
     expect(parseWebhook(payload("9", "2"), own).statuses).toHaveLength(0);
     expect(parseWebhook(payload("8", "1"), own).statuses).toHaveLength(0);
-    for (const x of [null, {}, { entry: "x" }, { entry: [{}] }]) expect(parseWebhook(x)).toEqual({ statuses: [], inbound: [] });
+    expect(parseWebhook(payload("9", "2"), own).ignored).toEqual([{ account: "9", number: "2" }]);
+    for (const x of [null, {}, { entry: "x" }, { entry: [{}] }]) expect(parseWebhook(x)).toEqual({ statuses: [], inbound: [], ignored: [] });
   });
 });

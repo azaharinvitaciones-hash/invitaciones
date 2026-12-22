@@ -16,7 +16,8 @@ export type SendMode =
 export const DEFAULT_GRAPH_VERSION = "v27.0";
 export const DEFAULT_DAILY_LIMIT = 5;
 
-const env = (name: string) => (process.env[name] ?? "").trim();
+/** Sin espacios ni comillas pegadas por error al copiar el valor en Vercel. */
+const env = (name: string) => (process.env[name] ?? "").trim().replace(/^(["'])(.*)\1$/, "$2").trim();
 
 export function parseDailyLimit(raw: string | undefined): number {
   const v = (raw ?? "").trim();

@@ -25,7 +25,14 @@ export async function POST(req: Request) {
   } catch {
     return new Response("Bad request", { status: 400 });
   }
-  const { statuses, inbound } = parseWebhook(payload, cfg);
+  const { statuses, inbound, ignored } = parseWebhook(payload, cfg);
+  // Sin teléfonos ni textos: solo cuántos eventos y, si se descartan, de qué cuenta y número venían.
+  console.info(`[webhook:whatsapp] estados=${statuses.length} mensajes=${inbound.length} descartados=${ignored.length}`);
+  for (const i of ignored) {
+    console.warn(
+      `[webhook:whatsapp] descartado: cuenta ${i.account} (esperada ${cfg.businessAccountId || "—"}), número ${i.number} (esperado ${cfg.phoneNumberId || "—"})`,
+    );
+  }
   try {
     await recordStatusEvents(statuses);
     await recordInboundEvents(inbound);

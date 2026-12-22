@@ -61,16 +61,20 @@ const toDate = (timestamp: string | undefined) => {
 export function parseWebhook(
   payload: unknown,
   own: { phoneNumberId?: string; businessAccountId?: string } = {},
-): { statuses: StatusEvent[]; inbound: InboundEvent[] } {
+): { statuses: StatusEvent[]; inbound: InboundEvent[]; ignored: { account: string | null; number: string | null }[] } {
   const statuses: StatusEvent[] = [];
+  /** Cambios descartados por ser de otra cuenta u otro número (solo identificadores, para diagnosticar). */
+  const ignored: { account: string | null; number: string | null }[] = [];
   const inbound: InboundEvent[] = [];
   const entries = (payload as MetaPayload | null)?.entry;
   for (const entry of Array.isArray(entries) ? entries : []) {
-    if (own.businessAccountId && entry.id && entry.id !== own.businessAccountId) continue;
     for (const change of entry.changes ?? []) {
       const v = change.value ?? {};
       const number = v.metadata?.phone_number_id;
-      if (own.phoneNumberId && number && number !== own.phoneNumberId) continue;
+      if ((own.businessAccountId && entry.id && entry.id !== own.businessAccountId) || (own.phoneNumberId && number && number !== own.phoneNumberId)) {
+        ignored.push({ account: entry.id ?? null, number: number ?? null });
+        continue;
+      }
       for (const s of v.statuses ?? []) {
         if (!s.id || !s.status) continue;
         const code = s.errors?.[0]?.code;
@@ -95,5 +99,5 @@ export function parseWebhook(
       }
     }
   }
-  return { statuses, inbound };
+  return { statuses, inbound, ignored };
 }
