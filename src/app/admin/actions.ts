@@ -475,7 +475,7 @@ export async function simulateInboundAction(phone: string, body: string): Promis
   if (!p.ok) return { ok: false, error: errorText("PHONE_INVALID") };
   const { recordInboundEvents } = await import("@/lib/whatsapp/dispatch");
   const { randomUUID } = await import("node:crypto");
-  await recordInboundEvents([{ phone: p.e164, waId: `wamid.sim.${randomUUID()}`, body, at: new Date(), payload: { simulated: true } }]);
+  await recordInboundEvents([{ phone: p.e164, userId: null, waId: `wamid.sim.${randomUUID()}`, body, at: new Date(), payload: { simulated: true } }]);
   refresh();
   return { ok: true, data: null };
 }

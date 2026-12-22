@@ -320,6 +320,17 @@ describe("BAJA y respuestas", () => {
   });
 });
 
+describe("BSUID", () => {
+  it("guarda la relación BSUID → teléfono, la actualiza y no la expone", async () => {
+    await q(`select public.wa_link_user('CO.1', '+573001111111')`);
+    await q(`select public.wa_link_user('CO.1', '+573002222222')`);
+    expect((await q<{ p: string }>(`select public.wa_phone_for_user('CO.1') p`))[0]!.p).toBe("+573002222222");
+    expect((await q<{ p: string | null }>(`select public.wa_phone_for_user('XX') p`))[0]!.p).toBeNull();
+    await expect(asStaff((tx) => tx.query(`select * from public.wa_user_ids`))).rejects.toThrow(/permission denied/);
+    await expect(asStaff((tx) => tx.query(`select public.wa_phone_for_user('CO.1')`))).rejects.toThrow(/permission denied/);
+  });
+});
+
 describe("recordatorios", () => {
   it("apagados mientras la plantilla no esté aprobada", async () => {
     const at = "2027-03-25T15:00:00Z";

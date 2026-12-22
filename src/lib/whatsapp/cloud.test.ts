@@ -189,6 +189,15 @@ describe("webhook", () => {
     expect(shape).not.toMatch(/573001234567|secreto/);
     expect(webhookShape(null)).toBe("object=?");
   });
+  it("formato BSUID: sin «from», toma el teléfono del contacto o se queda solo con el BSUID", () => {
+    const value = (msg: object, contacts?: object[]) => ({ entry: [{ changes: [{ value: { contacts, messages: [{ id: "w", timestamp: "1800000000", type: "text", text: { body: "hola" }, ...msg }] } }] }] });
+    expect(parseWebhook(value({ from_user_id: "CO.1" }, [{ user_id: "CO.1", wa_id: "573001234567" }])).inbound[0]).toMatchObject({ phone: "+573001234567", userId: "CO.1" });
+    expect(parseWebhook(value({ from_user_id: "CO.1" }, [{ user_id: "CO.1" }])).inbound[0]).toMatchObject({ phone: null, userId: "CO.1" });
+    expect(parseWebhook(value({ from: "573001234567", from_user_id: "CO.1" })).inbound[0]).toMatchObject({ phone: "+573001234567", userId: "CO.1" });
+    expect(parseWebhook(value({})).inbound).toHaveLength(0);
+    const st = parseWebhook({ entry: [{ changes: [{ value: { statuses: [{ id: "x", status: "sent", timestamp: "1", recipient_id: "573001234567", recipient_user_id: "CO.1" }] } }] }] });
+    expect(st.statuses[0]).toMatchObject({ recipientPhone: "+573001234567", recipientUserId: "CO.1" });
+  });
   it("ignora los eventos de otro número o cuenta y tolera basura", () => {
     const payload = (id: string, number: string) => ({
       entry: [{ id, changes: [{ value: { metadata: { phone_number_id: number }, statuses: [{ id: "w", status: "sent", timestamp: "1800000000", biz_opaque_callback_data: "ref" }] } }] }],

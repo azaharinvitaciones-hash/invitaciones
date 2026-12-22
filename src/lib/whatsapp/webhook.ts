@@ -21,7 +21,13 @@ export function webhookShape(payload: unknown): string {
       const v = c?.value ?? {};
       const first = (k: string) => (Array.isArray(v[k]) ? keys((v[k] as unknown[])[0]) : null);
       parts.push(
-        [`campo=${typeof c?.field === "string" ? c.field : "?"}`, `value=[${keys(v)}]`, first("messages") && `mensaje=[${first("messages")}]`, first("statuses") && `estado=[${first("statuses")}]`]
+        [
+          `campo=${typeof c?.field === "string" ? c.field : "?"}`,
+          `value=[${keys(v)}]`,
+          first("messages") && `mensaje=[${first("messages")}]`,
+          first("contacts") && `contacto=[${first("contacts")}]`,
+          first("statuses") && `estado=[${first("statuses")}]`,
+        ]
           .filter(Boolean)
           .join(" "),
       );
@@ -47,8 +53,25 @@ export type StatusEvent = {
   errorDetail?: string;
   /** Nuestro ID (biz_opaque_callback_data). */
   ref?: string;
+  /** Teléfono y BSUID del destinatario, cuando Meta manda ambos: sirven para relacionarlos. */
+  recipientPhone?: string;
+  recipientUserId?: string;
 };
-export type InboundEvent = { phone: string; waId: string; body: string; at: Date; payload: unknown };
+export type InboundEvent = {
+  /** E.164. null si Meta no lo mandó (solo el BSUID): se busca por `userId`. */
+  phone: string | null;
+  /** BSUID de Meta (from_user_id). */
+  userId: string | null;
+  waId: string;
+  body: string;
+  at: Date;
+  payload: unknown;
+};
+
+const e164 = (digits: string | undefined) => {
+  const d = (digits ?? "").replace(/\D/g, "");
+  return d.length >= 7 ? `+${d}` : null;
+};
 
 type MetaPayload = {
   entry?: {
@@ -56,10 +79,20 @@ type MetaPayload = {
     changes?: {
       value?: {
         metadata?: { phone_number_id?: string };
-        statuses?: { id: string; status: string; timestamp: string; biz_opaque_callback_data?: string; errors?: { code: number }[] }[];
+        contacts?: { wa_id?: string; user_id?: string }[];
+        statuses?: {
+          id: string;
+          status: string;
+          timestamp: string;
+          biz_opaque_callback_data?: string;
+          recipient_id?: string;
+          recipient_user_id?: string;
+          errors?: { code: number }[];
+        }[];
         messages?: {
           id: string;
-          from: string;
+          from?: string;
+          from_user_id?: string;
           timestamp: string;
           type: string;
           text?: { body: string };
@@ -107,17 +140,24 @@ export function parseWebhook(
           errorCode: code === undefined ? undefined : String(code),
           errorDetail: s.status === "failed" ? describeMetaError(code).message.replace(" Se reintentará solo.", " Puedes reintentarlo.") : undefined,
           ref: s.biz_opaque_callback_data,
+          recipientPhone: e164(s.recipient_id) ?? undefined,
+          recipientUserId: s.recipient_user_id,
         });
       }
       for (const m of v.messages ?? []) {
-        if (!m.id || !m.from) continue;
+        if (!m.id) continue;
+        // El teléfono puede venir en el mensaje o en el contacto con el mismo BSUID; a veces en ninguno.
+        const contact = v.contacts?.find((c) => m.from_user_id && c.user_id === m.from_user_id) ?? (v.contacts?.length === 1 ? v.contacts[0] : undefined);
+        const phone = e164(m.from) ?? e164(contact?.wa_id);
+        const userId = m.from_user_id ?? contact?.user_id ?? null;
+        if (!phone && !userId) continue;
         const body =
           m.text?.body ??
           m.button?.text ??
           m.interactive?.button_reply?.title ??
           m.interactive?.list_reply?.title ??
           `[${m.type}]`;
-        inbound.push({ phone: `+${m.from.replace(/\D/g, "")}`, waId: m.id, body, at: toDate(m.timestamp), payload: m });
+        inbound.push({ phone, userId, waId: m.id, body, at: toDate(m.timestamp), payload: m });
       }
     }
   }

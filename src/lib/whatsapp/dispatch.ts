@@ -131,6 +131,7 @@ export async function recordStatusEvents(events: StatusEvent[]): Promise<void> {
   if (!events.length) return;
   await asSystem(async (tx) => {
     for (const e of events) {
+      if (e.recipientPhone && e.recipientUserId) await tx.query(`select public.wa_link_user($1, $2)`, [e.recipientUserId, e.recipientPhone]);
       await tx.query(`select public.record_message_status($1, $2, $3, $4, $5, $6)`, [
         e.waId,
         e.status,
@@ -147,13 +148,26 @@ export const OPT_OUT_REPLY = "Listo. No te enviaremos más mensajes. ¡Gracias!"
 
 /** Mensajes entrantes: bandeja y bajas. Nunca cambian la confirmación de asistencia. */
 export async function recordInboundEvents(events: InboundEvent[]): Promise<void> {
-  for (const e of events) {
+  for (const raw of events) {
+    // Meta puede mandar solo el BSUID: se recupera el teléfono con lo que ya sabemos de esa persona.
+    const phone = await asSystem(async (tx) => {
+      if (raw.phone && raw.userId) await tx.query(`select public.wa_link_user($1, $2)`, [raw.userId, raw.phone]);
+      if (raw.phone || !raw.userId) return raw.phone;
+      return (await tx.query<{ p: string | null }>(`select public.wa_phone_for_user($1) as p`, [raw.userId]))[0]?.p ?? null;
+    });
+    if (!phone) {
+      // Sin datos personales en el log: solo que llegó un mensaje que no podemos asociar a nadie.
+      console.warn("[webhook:whatsapp] mensaje sin teléfono y de un usuario aún desconocido: no se puede asociar a un invitado");
+      continue;
+    }
+    const e = { ...raw, phone };
     const [r] = await asSystem((tx) =>
       tx.query<{ r: { matched: boolean; first_opt_out?: boolean; duplicate?: boolean } }>(
         `select public.record_inbound_message($1, $2, $3, $4, $5::jsonb) as r`,
         [e.phone, e.waId, e.body, e.at, JSON.stringify(e.payload ?? null)],
       ),
     );
+    if (!r?.r.matched) console.warn("[webhook:whatsapp] mensaje de un número que no es invitado de ninguna boda");
     if (!r?.r.first_opt_out || r.r.duplicate || !r.r.matched) continue;
     const mode = sendMode();
     if (mode === "misconfigured") continue;
