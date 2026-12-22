@@ -17,11 +17,11 @@ export const company = {
   /** Domicilio (ciudad y país). Ej.: "Bogotá, Colombia". */
   address: null as string | null,
   /** Correo para solicitudes de privacidad y soporte. Ej.: "hola@azahar.com". */
-  email: null as string | null,
+  email: "azaharinvitaciones@gmail.com" as string | null,
   /** País cuyas leyes rigen los términos. Ej.: "Colombia". Si es null, se omite la cláusula. */
   governingLaw: null as string | null,
   /** Fecha de la última actualización de estos textos. */
-  lastUpdated: "15 de diciembre de 2026",
+  lastUpdated: "21 de diciembre de 2026",
 };
 
 export const contactWhatsApp = () => salesLink(`Hola, tengo una consulta sobre mis datos personales en ${company.brand}.`);

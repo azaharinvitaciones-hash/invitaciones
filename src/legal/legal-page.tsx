@@ -51,7 +51,7 @@ export function LegalPage({
               <span className="mr-2 text-gold-text">{i + 1}.</span>
               {s.title}
             </h2>
-            <div className="legal-body mt-4 space-y-4 leading-relaxed text-foreground/80 [&_li]:pl-1 [&_strong]:font-medium [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_a]:underline [&_a]:underline-offset-4">
+            <div className="legal-body mt-4 space-y-4 leading-relaxed text-foreground/80 [&_li]:pl-1 [&_strong]:font-medium [&_strong]:text-foreground [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5 [&_a]:underline [&_a]:underline-offset-4">
               {s.body}
             </div>
           </section>

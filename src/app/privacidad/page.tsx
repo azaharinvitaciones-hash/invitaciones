@@ -71,7 +71,11 @@ export default async function PrivacyPage() {
               alimentarias que quieras contarnos y el mensaje que le dejes a la pareja.
             </li>
             <li>Cuándo abriste la invitación y desde qué tipo de dispositivo (celular o computador).</li>
-            <li>Los mensajes de WhatsApp que intercambies con nosotros sobre la boda.</li>
+            <li>
+              Los mensajes de WhatsApp que intercambies con nosotros sobre la boda, y si los que te enviamos se entregaron o se leyeron (WhatsApp nos
+              informa ese estado).
+            </li>
+            <li>Si aceptaste recibir mensajes por WhatsApp y si pediste no recibir más.</li>
             <li>El día del evento, el registro de tu llegada si el salón usa el pase con código QR.</li>
             <li>Si subes fotos al álbum de la boda: las fotos y el nombre que escribas al subirlas.</li>
           </ul>
@@ -121,6 +125,31 @@ export default async function PrivacyPage() {
             Como invitado, tú decides qué respondes. Las alergias o restricciones alimentarias son opcionales: al escribirlas nos autorizas a
             compartirlas con la pareja y, a través de ella, con el catering, solo para cuidar tu comida ese día.
           </p>
+        </>
+      ),
+    },
+    {
+      id: "whatsapp",
+      title: "Mensajes por WhatsApp",
+      body: (
+        <>
+          <p>
+            Escribimos desde el número de WhatsApp Business de {b}, con mensajes aprobados por Meta. Solo le escribimos a un invitado cuando la
+            pareja nos confirma que esa persona aceptó recibir mensajes sobre la boda.
+          </p>
+          <ul>
+            <li>Te enviamos la invitación con tu enlace personal y, si la pareja lo pidió, recordatorios mientras no hayas respondido.</li>
+            <li>
+              Si nos respondes por WhatsApp, nuestro equipo lee tu mensaje para ayudarte. Tu confirmación de asistencia la das en la invitación: un
+              mensaje de texto no la cambia.
+            </li>
+            <li>
+              Si respondes <strong>BAJA</strong>, dejamos de escribirte desde ese momento, para esa boda y para cualquier otra que organicemos.
+            </li>
+            <li>
+              WhatsApp es un servicio de Meta, que trata los mensajes según sus propias condiciones y su política de privacidad.
+            </li>
+          </ul>
         </>
       ),
     },
@@ -184,7 +213,7 @@ export default async function PrivacyPage() {
         <ul>
           <li>Cada invitación tiene un enlace único, largo y que no se puede adivinar.</li>
           <li>Cada boda está aislada: la base de datos solo deja ver los datos de una boda a quienes pertenecen a ella.</li>
-          <li>Se entra al panel con un enlace que llega al correo, sin contraseñas que se puedan filtrar.</li>
+          <li>Se entra al panel con un enlace que llega al correo o con la cuenta de Google, sin contraseñas que se puedan filtrar.</li>
           <li>No guardamos tu dirección IP: solo una huella cifrada que sirve para frenar intentos abusivos.</li>
           <li>El álbum de fotos es privado y las fotos se ven con enlaces que vencen.</li>
           <li>Registramos quién cambia qué, para poder revisar y corregir.</li>
@@ -222,12 +251,34 @@ export default async function PrivacyPage() {
             autorización. Para hacerlo, escríbenos por los canales de contacto de este aviso o pídeselo a la pareja que te invitó.
           </p>
           <p>
-            Si eres invitado y no quieres recibir más recordatorios, responde <strong>BAJA</strong> a nuestro mensaje de WhatsApp y dejaremos de
-            escribirte.
+            Si eres invitado y no quieres recibir más mensajes, responde <strong>BAJA</strong> a nuestro WhatsApp y dejaremos de escribirte.
           </p>
           <p>
             Respondemos dentro de los plazos que fija la ley de tu país. En Colombia, por ejemplo, son 10 días hábiles para consultas y 15 para
             reclamos. Si no quedas conforme, puedes acudir a la autoridad de protección de datos de tu país.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "eliminacion",
+      title: "Cómo pedir que borremos tus datos",
+      body: (
+        <>
+          <p>Puedes pedirlo en cualquier momento, seas parte de la pareja o invitado:</p>
+          <ol>
+            <li>
+              Escríbenos por WhatsApp o al correo de contacto de este aviso, con tu nombre, tu número de teléfono y los nombres de la pareja de la
+              boda.
+            </li>
+            <li>Confirmaremos que la solicitud es tuya, por ejemplo escribiéndote al mismo número.</li>
+            <li>
+              Borraremos o anonimizaremos tus datos y tus respuestas en un plazo máximo de 15 días hábiles, y te avisaremos cuando esté hecho.
+            </li>
+          </ol>
+          <p>
+            Si te diste de baja de los mensajes, solo conservamos tu número en la lista de bajas, para no volver a escribirte. Si la pareja ya
+            descargó su lista final, le pediremos que también borre tus datos de su copia.
           </p>
         </>
       ),

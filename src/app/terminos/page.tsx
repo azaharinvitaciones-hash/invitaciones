@@ -185,7 +185,7 @@ export default async function TermsPage() {
       body: (
         <p>
           Al darnos la lista de invitados, la pareja declara que puede compartir esos datos con nosotros para enviarles la invitación y gestionar sus
-          respuestas. Los usamos solo para su evento, como explica el <Link href="/privacidad">aviso de privacidad</Link>, y puedes pedirnos que los
+          respuestas, y nos indica quiénes aceptaron recibir mensajes por WhatsApp: solo a ellos les escribimos. Los usamos solo para su evento, como explica el <Link href="/privacidad">aviso de privacidad</Link>, y puedes pedirnos que los
           eliminemos cuando quieras.
         </p>
       ),
@@ -201,7 +201,9 @@ export default async function TermsPage() {
               Los recordatorios solo van a quienes no han respondido, en un horario razonable de la zona del invitado y una sola vez por cada
               recordatorio programado.
             </li>
-            <li>Si un invitado responde BAJA, deja de recibir mensajes nuestros.</li>
+            <li>Solo escribimos a los invitados que aceptaron recibir mensajes sobre la boda.</li>
+            <li>Si un invitado responde BAJA, deja de recibir mensajes nuestros, para esa boda y para cualquier otra.</li>
+            <li>Las respuestas por WhatsApp no cambian la confirmación de asistencia: cada invitado confirma en su invitación.</li>
             <li>
               La entrega depende de que el número sea correcto y de que el invitado use WhatsApp. No podemos garantizar que cada mensaje se entregue
               o se lea, pero en tu panel ves el estado de cada envío y puedes compartir el enlace por otro medio.
@@ -215,7 +217,7 @@ export default async function TermsPage() {
       title: "Tu panel y tus accesos",
       body: (
         <p>
-          Cada boda tiene un panel para la pareja. Se entra con un enlace que llega al correo registrado, sin contraseña. Cuida el acceso a ese correo:
+          Cada boda tiene un panel para la pareja. Se entra con un enlace que llega al correo registrado o con tu cuenta de Google, sin contraseña. Cuida el acceso a ese correo:
           quien lo tenga puede ver la información de tu boda. Si alguien deja de necesitar acceso, avísanos y lo retiramos.
         </p>
       ),
