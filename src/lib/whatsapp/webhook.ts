@@ -8,6 +8,28 @@ export function verifySignature(rawBody: string | Uint8Array, header: string | n
   return timingSafeEqual(Buffer.from(header.slice(7), "hex"), expected);
 }
 
+/**
+ * Forma del aviso, solo con nombres de campos (nunca valores): sirve para diagnosticar
+ * cuando Meta manda algo que no reconocemos, sin registrar teléfonos ni textos.
+ */
+export function webhookShape(payload: unknown): string {
+  const keys = (o: unknown) => (o && typeof o === "object" && !Array.isArray(o) ? Object.keys(o).sort().join(",") : typeof o);
+  const p = payload as { object?: unknown; entry?: { changes?: { field?: unknown; value?: Record<string, unknown> }[] }[] } | null;
+  const parts = [`object=${typeof p?.object === "string" ? p.object : "?"}`];
+  for (const e of Array.isArray(p?.entry) ? p.entry : []) {
+    for (const c of Array.isArray(e?.changes) ? e.changes : []) {
+      const v = c?.value ?? {};
+      const first = (k: string) => (Array.isArray(v[k]) ? keys((v[k] as unknown[])[0]) : null);
+      parts.push(
+        [`campo=${typeof c?.field === "string" ? c.field : "?"}`, `value=[${keys(v)}]`, first("messages") && `mensaje=[${first("messages")}]`, first("statuses") && `estado=[${first("statuses")}]`]
+          .filter(Boolean)
+          .join(" "),
+      );
+    }
+  }
+  return parts.join(" | ");
+}
+
 /** Respuesta a la verificación de Meta (GET). null = rechazar. */
 export function verifyChallenge(params: URLSearchParams, verifyToken: string): string | null {
   const token = params.get("hub.verify_token");

@@ -1,5 +1,5 @@
 import { whatsappConfig } from "@/lib/whatsapp/config";
-import { parseWebhook, verifyChallenge, verifySignature } from "@/lib/whatsapp/webhook";
+import { parseWebhook, verifyChallenge, verifySignature, webhookShape } from "@/lib/whatsapp/webhook";
 import { recordInboundEvents, recordStatusEvents } from "@/lib/whatsapp/dispatch";
 
 export const maxDuration = 60;
@@ -28,6 +28,7 @@ export async function POST(req: Request) {
   const { statuses, inbound, ignored } = parseWebhook(payload, cfg);
   // Sin teléfonos ni textos: solo cuántos eventos y, si se descartan, de qué cuenta y número venían.
   console.info(`[webhook:whatsapp] estados=${statuses.length} mensajes=${inbound.length} descartados=${ignored.length}`);
+  if (!statuses.length && !inbound.length && !ignored.length) console.info(`[webhook:whatsapp] forma: ${webhookShape(payload)}`);
   for (const i of ignored) {
     console.warn(
       `[webhook:whatsapp] descartado: cuenta ${i.account} (esperada ${cfg.businessAccountId || "—"}), número ${i.number} (esperado ${cfg.phoneNumberId || "—"})`,

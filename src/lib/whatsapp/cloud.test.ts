@@ -8,7 +8,7 @@ import { describeMetaError } from "./errors";
 import { MetaCloudProvider, templatePayload } from "./meta";
 import { getProvider } from "./provider";
 import { buttonFor, manualText, paramsFor } from "./templates";
-import { parseWebhook, verifyChallenge, verifySignature } from "./webhook";
+import { parseWebhook, verifyChallenge, verifySignature, webhookShape } from "./webhook";
 import { formatShortDate } from "@/invitation/format";
 
 const fetchMock = vi.fn();
@@ -179,6 +179,15 @@ describe("webhook", () => {
     expect((await POST(req())).status).toBe(401);
     expect((await POST(req("sha256=" + "0".repeat(64)))).status).toBe(401);
     expect((await POST(req(sign("{}")))).status).toBe(200);
+  });
+  it("la forma del aviso lleva solo nombres de campos, nunca teléfonos ni textos", () => {
+    const shape = webhookShape({
+      object: "whatsapp_business_account",
+      entry: [{ id: "9", changes: [{ field: "messages", value: { metadata: {}, messages: [{ id: "w", from: "573001234567", text: { body: "secreto" } }] } }] }],
+    });
+    expect(shape).toBe("object=whatsapp_business_account | campo=messages value=[messages,metadata] mensaje=[from,id,text]");
+    expect(shape).not.toMatch(/573001234567|secreto/);
+    expect(webhookShape(null)).toBe("object=?");
   });
   it("ignora los eventos de otro número o cuenta y tolera basura", () => {
     const payload = (id: string, number: string) => ({
