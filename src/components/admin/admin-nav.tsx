@@ -9,6 +9,7 @@ import {
   Heart,
   Inbox,
   LayoutTemplate,
+  MessageSquare,
   Package,
   Plus,
   ScrollText,
@@ -33,6 +34,7 @@ function useGroups(isSuperAdmin: boolean): Group[] {
     },
     { href: "/admin/demos", label: t.demos, icon: Sparkles, match: (p) => p.startsWith("/admin/demos") },
     { href: "/admin/solicitudes", label: t.requestsShort, icon: Inbox, match: (p) => p.startsWith("/admin/solicitudes") },
+    { href: "/admin/sin-asignar", label: t.unassigned, icon: MessageSquare, match: (p) => p.startsWith("/admin/sin-asignar") },
     { href: "/admin/metricas", label: "Métricas", icon: BarChart3, match: (p) => p.startsWith("/admin/metricas") },
   ];
   const config: Item[] = [

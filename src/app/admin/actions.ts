@@ -341,6 +341,31 @@ export async function setTemplateApprovedAction(templateId: string, approved: bo
   }
 }
 
+/** Mensajes sin asignar: buscar el invitado, asignarlo (pasa a la bandeja de su boda) o descartarlo. */
+export async function searchGroupsAction(query: string) {
+  type Matches = Awaited<ReturnType<typeof import("@/lib/whatsapp/unassigned").searchGroups>>;
+  if (typeof query !== "string" || query.trim().length < 2 || query.length > 80) return invalid<Matches>();
+  const { searchGroups } = await import("@/lib/whatsapp/unassigned");
+  return staffAction((tx) => searchGroups(tx, query));
+}
+
+export async function assignUnassignedAction(id: string, groupId: string): Promise<ActionResult<string>> {
+  if (!z.uuid().safeParse(id).success || !z.uuid().safeParse(groupId).success) return invalid();
+  const { assignUnassigned } = await import("@/lib/whatsapp/unassigned");
+  // Sin refresh(): la tarjeta queda en pantalla con el enlace a la bandeja; la lista se actualiza al volver.
+  return staffAction((tx) => assignUnassigned(tx, id, groupId));
+}
+
+export async function discardUnassignedAction(id: string): Promise<ActionResult> {
+  if (!z.uuid().safeParse(id).success) return invalid();
+  const { discardUnassigned } = await import("@/lib/whatsapp/unassigned");
+  const res = await staffAction(async (tx) => {
+    await discardUnassigned(tx, id);
+    return null;
+  });
+  return res;
+}
+
 export async function customManualLinksAction(weddingId: string, target: "all" | string[], message: string) {
   type Links = Awaited<ReturnType<typeof import("@/lib/whatsapp/queue").customManualLinks>>;
   const parsed = customMessageSchema.safeParse({ target, message });
@@ -475,7 +500,7 @@ export async function simulateInboundAction(phone: string, body: string): Promis
   if (!p.ok) return { ok: false, error: errorText("PHONE_INVALID") };
   const { recordInboundEvents } = await import("@/lib/whatsapp/dispatch");
   const { randomUUID } = await import("node:crypto");
-  await recordInboundEvents([{ phone: p.e164, userId: null, waId: `wamid.sim.${randomUUID()}`, body, at: new Date(), payload: { simulated: true } }]);
+  await recordInboundEvents([{ phone: p.e164, userId: null, name: null, waId: `wamid.sim.${randomUUID()}`, body, at: new Date(), payload: { simulated: true } }]);
   refresh();
   return { ok: true, data: null };
 }

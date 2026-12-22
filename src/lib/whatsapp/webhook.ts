@@ -62,6 +62,8 @@ export type InboundEvent = {
   phone: string | null;
   /** BSUID de Meta (from_user_id). */
   userId: string | null;
+  /** Nombre del perfil de WhatsApp (ayuda a reconocer a la persona si no hay teléfono). */
+  name: string | null;
   waId: string;
   body: string;
   at: Date;
@@ -79,7 +81,7 @@ type MetaPayload = {
     changes?: {
       value?: {
         metadata?: { phone_number_id?: string };
-        contacts?: { wa_id?: string; user_id?: string }[];
+        contacts?: { wa_id?: string; user_id?: string; profile?: { name?: string } }[];
         statuses?: {
           id: string;
           status: string;
@@ -157,7 +159,7 @@ export function parseWebhook(
           m.interactive?.button_reply?.title ??
           m.interactive?.list_reply?.title ??
           `[${m.type}]`;
-        inbound.push({ phone, userId, waId: m.id, body, at: toDate(m.timestamp), payload: m });
+        inbound.push({ phone, userId, name: contact?.profile?.name?.slice(0, 120) ?? null, waId: m.id, body, at: toDate(m.timestamp), payload: m });
       }
     }
   }

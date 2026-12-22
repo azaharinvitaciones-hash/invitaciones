@@ -155,9 +155,22 @@ export async function recordInboundEvents(events: InboundEvent[]): Promise<void>
       if (raw.phone || !raw.userId) return raw.phone;
       return (await tx.query<{ p: string | null }>(`select public.wa_phone_for_user($1) as p`, [raw.userId]))[0]?.p ?? null;
     });
+    const storeUnassigned = (p: string | null) =>
+      asSystem((tx) =>
+        tx.query(`select public.wa_store_unassigned($1, $2, $3, $4, $5, $6, $7::jsonb)`, [
+          raw.waId,
+          p,
+          raw.userId,
+          raw.name,
+          raw.body,
+          raw.at,
+          JSON.stringify(raw.payload ?? null),
+        ]),
+      );
     if (!phone) {
-      // Sin datos personales en el log: solo que llegó un mensaje que no podemos asociar a nadie.
-      console.warn("[webhook:whatsapp] mensaje sin teléfono y de un usuario aún desconocido: no se puede asociar a un invitado");
+      // Sin datos personales en el log. El equipo lo ve en «Sin asignar».
+      console.warn("[webhook:whatsapp] mensaje sin teléfono y de un usuario aún desconocido: queda en «Sin asignar»");
+      await storeUnassigned(null);
       continue;
     }
     const e = { ...raw, phone };
@@ -167,7 +180,10 @@ export async function recordInboundEvents(events: InboundEvent[]): Promise<void>
         [e.phone, e.waId, e.body, e.at, JSON.stringify(e.payload ?? null)],
       ),
     );
-    if (!r?.r.matched) console.warn("[webhook:whatsapp] mensaje de un número que no es invitado de ninguna boda");
+    if (!r?.r.matched) {
+      console.warn("[webhook:whatsapp] mensaje de un número que no es invitado de ninguna boda: queda en «Sin asignar»");
+      await storeUnassigned(phone);
+    }
     if (!r?.r.first_opt_out || r.r.duplicate || !r.r.matched) continue;
     const mode = sendMode();
     if (mode === "misconfigured") continue;

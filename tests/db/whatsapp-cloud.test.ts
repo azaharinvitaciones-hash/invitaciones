@@ -331,6 +331,57 @@ describe("BSUID", () => {
   });
 });
 
+describe("mensajes sin asignar", () => {
+  const store = (wa: string, phone: string | null, user: string | null, body = "Hola") =>
+    q(`select public.wa_store_unassigned($1, $2, $3, 'Ana', $4, now())`, [wa, phone, user, body]);
+  const idOf = async (wa: string) => (await q<{ id: string }>(`select id from public.wa_unassigned where wa_message_id = $1`, [wa]))[0]!.id;
+
+  it("se guardan una vez y solo el equipo los ve", async () => {
+    await store("wamid.U1", null, "CO.9");
+    await store("wamid.U1", null, "CO.9");
+    expect(await asStaff((tx) => tx.query(`select * from public.wa_unassigned`))).toHaveLength(1);
+    const asClient = (sql: string) => as(db, "authenticated", client, (tx) => tx.query(sql));
+    expect((await asClient(`select * from public.wa_unassigned`)).rows).toHaveLength(0);
+    await expect(asStaff((tx) => tx.query(`insert into public.wa_unassigned (wa_message_id, received_at) values ('x', now())`))).rejects.toThrow(/permission denied/);
+  });
+  it("al asignarlo pasa a la bandeja de esa boda y aprende el BSUID", async () => {
+    const [g] = await groups(1);
+    await store("wamid.U2", null, "CO.7", "¿A qué hora es?");
+    const id_wamid_U2 = await idOf("wamid.U2");
+    await asStaff((tx) => tx.query(`select public.wa_assign_unassigned($1, $2)`, [id_wamid_U2, g]));
+    const phone = (await q<{ p: string }>(`select phone_e164 p from public.guest_groups where id = $1`, [g]))[0]!.p;
+    expect((await q<{ p: string }>(`select public.wa_phone_for_user('CO.7') p`))[0]!.p).toBe(phone);
+    expect(await q(`select 1 from public.messages where wa_message_id = 'wamid.U2' and group_id = $1 and direction = 'entrante'`, [g])).toHaveLength(1);
+    expect(await q(`select 1 from public.inbox_threads where group_id = $1`, [g])).toHaveLength(1);
+    await expect(asStaff((tx) => tx.query(`select public.wa_assign_unassigned($1, $2)`, [id_wamid_U2, g]))).rejects.toThrow(/UNASSIGNED_NOT_FOUND/);
+  });
+  it("no se puede asignar a un invitado de otra boda ni a otro número", async () => {
+    const [b] = await groups(1, WEDDING_B);
+    const [a] = await groups(1);
+    await store("wamid.U3", null, "CO.3");
+    const id_wamid_U3 = await idOf("wamid.U3");
+    await expect(asStaff((tx) => tx.query(`select public.wa_assign_unassigned($1, $2)`, [id_wamid_U3, b]))).rejects.toThrow(/FORBIDDEN/);
+    await store("wamid.U4", "+573209999999", null);
+    const id_wamid_U4 = await idOf("wamid.U4");
+    await expect(asStaff((tx) => tx.query(`select public.wa_assign_unassigned($1, $2)`, [id_wamid_U4, a]))).rejects.toThrow(/PHONE_MISMATCH/);
+    await expect(as(db, "authenticated", client, (tx) => tx.query(`select public.wa_assign_unassigned($1, $2)`, [id_wamid_U3, a]))).rejects.toThrow(/FORBIDDEN/);
+  });
+  it("una BAJA asignada bloquea al invitado", async () => {
+    const [g] = await groups(1);
+    await store("wamid.U5", null, "CO.5", "Baja");
+    const id_wamid_U5 = await idOf("wamid.U5");
+    await asStaff((tx) => tx.query(`select public.wa_assign_unassigned($1, $2)`, [id_wamid_U5, g]));
+    expect(await send([g!])).toMatchObject({ queued: 0, skipped: { optedOut: 1 } });
+  });
+  it("descartar exige ser del equipo", async () => {
+    await store("wamid.U6", null, "CO.6");
+    const id_wamid_U6 = await idOf("wamid.U6");
+    await expect(as(db, "authenticated", client, (tx) => tx.query(`select public.wa_discard_unassigned($1)`, [id_wamid_U6]))).rejects.toThrow(/FORBIDDEN/);
+    await asStaff((tx) => tx.query(`select public.wa_discard_unassigned($1)`, [id_wamid_U6]));
+    expect(await asStaff((tx) => tx.query(`select * from public.wa_unassigned where resolved_at is null`))).toHaveLength(0);
+  });
+});
+
 describe("recordatorios", () => {
   it("apagados mientras la plantilla no esté aprobada", async () => {
     const at = "2027-03-25T15:00:00Z";
