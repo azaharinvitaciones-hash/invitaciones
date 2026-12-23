@@ -28,7 +28,7 @@ export default async function PanelIndexPage() {
         <ul className="space-y-2">
           {data.map((w) => (
             <li key={w.slug}>
-              <Link href={`/panel/${w.slug}`} className="block rounded-xl border bg-card p-4 hover:bg-accent">
+              <Link href={`/panel/${w.slug}`} className="flex min-h-14 items-center rounded-lg border bg-card px-4 transition-colors hover:bg-secondary/50">
                 {w.display_title ?? [w.partner_1_name, w.partner_2_name].filter(Boolean).join(" & ")}
               </Link>
             </li>

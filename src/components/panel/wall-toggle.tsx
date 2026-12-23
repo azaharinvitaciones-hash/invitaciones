@@ -16,7 +16,7 @@ export function WallToggle({ groupId, hidden }: { groupId: string; hidden: boole
         const r = await setMessageHiddenAction(groupId, !hidden);
         if (!r.ok) toast.error(r.error);
       })}
-      className="min-h-9 rounded-full border px-3 text-xs text-muted-foreground hover:text-foreground"
+      className="-mr-2 inline-flex min-h-11 shrink-0 items-center rounded-md px-3 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline disabled:opacity-50"
     >
       {hidden ? t.show : t.hide}
     </button>

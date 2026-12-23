@@ -584,6 +584,8 @@ export const es = {
       wallPreview: "mensajes de cariño",
     },
     guests: {
+      title: "Tus invitados",
+      canEdit: "Puedes agregar invitaciones tú mismo o pedirnos que lo hagamos por ti.",
       search: "Buscar por nombre o teléfono",
       all: "Todos",
       filterStatus: "Estado",
@@ -704,6 +706,10 @@ export const es = {
     album: {
       title: "Álbum de fotos",
       soon: "Tu álbum se activa cerca de la fecha del evento.",
+      count: (n: number) => (n === 1 ? "1 foto de tus invitados" : `${n} fotos de tus invitados`),
+      download: "Descargar todas (.zip)",
+      hide: "Ocultar",
+      show: "Mostrar",
     },
   },
   checkin: {

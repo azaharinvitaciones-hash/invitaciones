@@ -7,6 +7,11 @@ export type PhoneResult =
 /** Formato que exige Meta: internacional, solo dígitos. */
 export const phoneDigits = (e164: string) => e164.replace(/\D/g, "");
 
+/** Para mostrar: "+57 300 555 0001". Si no se puede interpretar, se devuelve tal cual. */
+export function formatPhone(e164: string): string {
+  return parsePhoneNumberFromString(e164)?.formatInternational() ?? e164;
+}
+
 /** País elegido en un selector → código válido, o undefined si no se reconoce. */
 export function parseCountry(raw: string | null | undefined): CountryCode | undefined {
   return raw && isSupportedCountry(raw) ? raw : undefined;

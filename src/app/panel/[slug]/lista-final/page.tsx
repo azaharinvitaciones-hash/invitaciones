@@ -1,6 +1,7 @@
+import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { LockedFeature } from "@/components/panel/locked-feature";
+import { PanelBlock, PanelPageHeader } from "@/components/panel/page-header";
 import { loadPanel } from "@/lib/panel/context";
 import { buildFinalList } from "@/lib/export/final-list";
 import { withUser } from "@/lib/db";
@@ -22,51 +23,54 @@ export default async function FinalListPage({ params }: PageProps<"/panel/[slug]
   ];
   return (
     <section className="space-y-5">
-      <div>
-        <h2 className="font-heading text-3xl leading-tight font-medium">{t.title}</h2>
-        <p className="text-muted-foreground">{t.subtitle}</p>
-      </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <PanelPageHeader title={t.title} description={t.subtitle} />
+
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tiles.map((x) => (
-          <Card key={x.label}>
-            <CardContent className="py-4">
-              <p className="text-sm text-muted-foreground">{x.label}</p>
-              <p className="nums font-heading text-4xl font-medium" data-testid={`final-${x.label}`}>
-                {x.value}
-              </p>
-            </CardContent>
-          </Card>
+          <div key={x.label} className="flex flex-col justify-between gap-3 rounded-lg border bg-card px-4 py-3 sm:px-5 sm:py-4">
+            <dt className="text-sm leading-snug text-muted-foreground">{x.label}</dt>
+            <dd className="nums font-heading text-4xl leading-none font-medium" data-testid={`final-${x.label}`}>
+              {x.value}
+            </dd>
+          </div>
         ))}
+      </dl>
+
+      <div className="space-y-3">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button asChild size="lg" className="min-h-12">
+            <a href={`/api/bodas/${wedding.id}/lista-final/xlsx`}>
+              <Download aria-hidden />
+              {t.excel}
+            </a>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="min-h-12">
+            <a href={`/api/bodas/${wedding.id}/lista-final/pdf`}>
+              <Download aria-hidden />
+              {t.pdf}
+            </a>
+          </Button>
+        </div>
+        <p className="text-sm text-muted-foreground">{t.pendingNote(list.totals.pendingGroups)}</p>
       </div>
-      <p className="text-sm text-muted-foreground">{t.pendingNote(list.totals.pendingGroups)}</p>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Button asChild size="lg" className="min-h-12">
-          <a href={`/api/bodas/${wedding.id}/lista-final/xlsx`}>{t.excel}</a>
-        </Button>
-        <Button asChild size="lg" variant="outline" className="min-h-12">
-          <a href={`/api/bodas/${wedding.id}/lista-final/pdf`}>{t.pdf}</a>
-        </Button>
-      </div>
+
       {full && list.menus.length > 0 && (
-        <Card>
-          <CardContent className="py-5">
-            <h3 className="mb-3 font-medium">{t.menus}</h3>
-            <ul className="grid gap-2 sm:grid-cols-2">
-              {list.menus.map((m) => (
-                <li key={m.menu} className="flex justify-between rounded-xl bg-muted/50 px-4 py-2">
-                  <span>{m.menu}</span>
-                  <span className="font-medium tabular-nums">{m.count}</span>
-                </li>
-              ))}
-            </ul>
-          </CardContent>
-        </Card>
+        <PanelBlock title={t.menus}>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {list.menus.map((m) => (
+              <li key={m.menu} className="flex justify-between gap-3 rounded-md bg-muted/60 px-4 py-2.5">
+                <span>{m.menu}</span>
+                <span className="nums font-medium">{m.count}</span>
+              </li>
+            ))}
+          </ul>
+        </PanelBlock>
       )}
       {!full && (
-        <>
+        <div className="space-y-3">
           <p className="text-sm">{t.basicNote}</p>
           <LockedFeature weddingId={wedding.id} feature="export_level" planName={minPlanFor("export_level")} />
-        </>
+        </div>
       )}
     </section>
   );

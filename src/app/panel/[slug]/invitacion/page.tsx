@@ -1,6 +1,7 @@
-import { Card, CardContent } from "@/components/ui/card";
+import { ExternalLink } from "lucide-react";
 import { ApproveDesign } from "@/components/panel/approve-design";
 import { RequestChangeButton } from "@/components/panel/request-change";
+import { PanelBlock, PanelPageHeader } from "@/components/panel/page-header";
 import { loadPanel } from "@/lib/panel/context";
 import { designRounds } from "@/lib/panel/repo";
 import { withUser } from "@/lib/db";
@@ -21,31 +22,38 @@ export default async function InvitationStatusPage({ params }: PageProps<"/panel
   const reached = (i: number) => (["evento_pasado", "archivada"].includes(wedding.status) ? true : wedding.status === "pagada" ? false : i <= current);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
+    // minmax(0,1fr): el marco del teléfono no puede ensanchar la columna en pantallas angostas.
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
       <div className="space-y-5">
-        <h2 className="font-heading text-3xl leading-tight font-medium">{t.title}</h2>
-        <ol className="grid grid-cols-4 gap-2" aria-label={t.title}>
+        <PanelPageHeader title={t.title} />
+        <ol className="grid grid-cols-4 gap-1.5 sm:gap-2" aria-label={t.title}>
           {STEPS.map((s, i) => (
-            <li key={s} aria-current={wedding.status === s ? "step" : undefined} className="space-y-2 text-center">
-              <span className={cn("block h-2 rounded-full", reached(i) ? "bg-gold" : "bg-muted")} />
-              <span className={cn("text-xs sm:text-sm", wedding.status === s ? "font-medium" : "text-muted-foreground")}>{t.steps[s]}</span>
+            <li key={s} aria-current={wedding.status === s ? "step" : undefined} className="min-w-0 space-y-2 text-center">
+              <span className={cn("block h-1.5 rounded-full", reached(i) ? "bg-gold" : "bg-muted")} />
+              <span className={cn("block text-xs leading-tight sm:text-sm", wedding.status === s ? "font-medium" : "text-muted-foreground")}>{t.steps[s]}</span>
             </li>
           ))}
         </ol>
-        <Card>
-          <CardContent className="space-y-4 py-5">
-            <p>{t.stepHelp[wedding.status]}</p>
-            {wedding.status === "en_revision" && <ApproveDesign weddingId={wedding.id} />}
+        <PanelBlock className="space-y-4">
+          <p className="text-pretty">{t.stepHelp[wedding.status]}</p>
+          {wedding.status === "en_revision" && <ApproveDesign weddingId={wedding.id} />}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <RequestChangeButton weddingId={wedding.id} defaultType="diseno" label={t.requestDesign} />
-            <p className="text-sm text-muted-foreground">{t.rounds(rounds.used, rounds.included)}</p>
-          </CardContent>
-        </Card>
-        <a href={`/vista-previa/${wedding.id}`} target="_blank" className="inline-block text-sm underline underline-offset-4">
-          {t.open} ↗
+            <p className="nums text-sm text-muted-foreground">{t.rounds(rounds.used, rounds.included)}</p>
+          </div>
+        </PanelBlock>
+        <a
+          href={`/vista-previa/${wedding.id}`}
+          target="_blank"
+          rel="noopener"
+          className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm underline underline-offset-4 transition-colors hover:text-primary"
+        >
+          {t.open}
+          <ExternalLink className="size-3.5" aria-hidden />
         </a>
       </div>
-      <div className="mx-auto w-[360px] max-w-full overflow-hidden rounded-[2.5rem] border-8 border-neutral-900 shadow-xl">
-        <iframe title={t.title} src={`/vista-previa/${wedding.id}`} className="h-[700px] w-full bg-white" />
+      <div className="mx-auto w-full max-w-[360px] overflow-hidden rounded-[2.5rem] border-[9px] border-[#1C2319] bg-card shadow-[0_50px_90px_-30px_rgb(0_0_0/0.6)]">
+        <iframe title={t.title} src={`/vista-previa/${wedding.id}`} className="block h-[min(700px,78svh)] w-full bg-card" />
       </div>
     </div>
   );

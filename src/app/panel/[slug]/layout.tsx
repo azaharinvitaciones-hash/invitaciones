@@ -1,4 +1,3 @@
-import { WeddingStatusBadge } from "@/components/shared/status-badge";
 import { PanelTabs } from "@/components/panel/panel-tabs";
 import { LiveRefresh } from "@/components/panel/live-refresh";
 import { loadPanel } from "@/lib/panel/context";
@@ -20,7 +19,6 @@ export default async function PanelWeddingLayout({ children, params }: LayoutPro
         <h1 className="font-heading text-[2rem] leading-[1.05] font-medium text-balance sm:text-5xl">{wedding.title}</h1>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted-foreground">
           <span>{t.summary.daysToEvent(daysUntil(wedding.event_at))}</span>
-          <WeddingStatusBadge status={wedding.status} />
           <span className="inline-flex items-center gap-1.5 text-xs">
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:hidden" />

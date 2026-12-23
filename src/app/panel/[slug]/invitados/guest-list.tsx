@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { RsvpStatusBadge } from "@/components/shared/status-badge";
+import { PanelEmpty } from "@/components/panel/page-header";
 import { getMessages } from "@/i18n";
 import type { PanelGroup } from "@/lib/panel/repo";
 
@@ -98,11 +99,11 @@ export function GuestList({ slug, groups, initialStatus = "" }: { slug: string; 
         {g.count(filtered.length)}
       </p>
       {!groups.length ? (
-        <p className="rounded-xl border border-dashed border-input bg-card/60 px-6 py-10 text-center text-muted-foreground">{g.empty}</p>
+        <PanelEmpty>{g.empty}</PanelEmpty>
       ) : !filtered.length ? (
-        <p className="rounded-xl border border-dashed border-input bg-card/60 px-6 py-10 text-center text-muted-foreground">{g.noResults}</p>
+        <PanelEmpty>{g.noResults}</PanelEmpty>
       ) : (
-        <ul className="-mx-4 divide-y border-y bg-card sm:mx-0 sm:rounded-xl sm:border">
+        <ul className="-mx-4 divide-y border-y bg-card sm:mx-0 sm:rounded-lg sm:border">
           {filtered.map((x) => (
             <li key={x.id}>
               <Link

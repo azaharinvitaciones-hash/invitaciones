@@ -4,6 +4,7 @@ import { withUser } from "@/lib/db";
 import { getMessages } from "@/i18n";
 import { RequestChangeButton } from "@/components/panel/request-change";
 import { ClientGroupDialog } from "@/components/panel/client-group-dialog";
+import { PanelPageHeader } from "@/components/panel/page-header";
 import { GuestList } from "./guest-list";
 
 // Depende de la sesión: siempre por request.
@@ -18,15 +19,16 @@ export default async function PanelGuestsPage({ params, searchParams }: PageProp
   const t = getMessages().panel.guests;
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
-        <p className="max-w-xl text-sm text-muted-foreground">
-          {wedding.client_can_edit_guests ? "Puedes agregar invitaciones tú mismo o pedirnos que lo hagamos por ti." : t.readOnly}
-        </p>
-        <div className="flex w-full gap-2 sm:w-auto [&>*]:flex-1 sm:[&>*]:flex-none">
-          {wedding.client_can_edit_guests && <ClientGroupDialog weddingId={wedding.id} country={wedding.country_code} />}
-          <RequestChangeButton weddingId={wedding.id} defaultType="agregar_invitados" />
-        </div>
-      </div>
+      <PanelPageHeader
+        title={t.title}
+        description={wedding.client_can_edit_guests ? t.canEdit : t.readOnly}
+        action={
+          <>
+            {wedding.client_can_edit_guests && <ClientGroupDialog weddingId={wedding.id} country={wedding.country_code} />}
+            <RequestChangeButton weddingId={wedding.id} defaultType="agregar_invitados" />
+          </>
+        }
+      />
       <GuestList key={initialStatus} slug={slug} groups={groups} initialStatus={initialStatus} />
     </div>
   );
