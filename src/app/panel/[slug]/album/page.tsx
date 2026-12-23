@@ -2,7 +2,7 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LockedFeature } from "@/components/panel/locked-feature";
 import { CoupleAlbum } from "@/components/panel/album-gallery";
-import { PanelPageHeader } from "@/components/panel/page-header";
+import { PanelEmpty, PanelPageHeader } from "@/components/panel/page-header";
 import { loadPanel } from "@/lib/panel/context";
 import { loadAlbum } from "@/lib/panel/album";
 import { withUser } from "@/lib/db";
@@ -27,7 +27,7 @@ export default async function AlbumPage({ params }: PageProps<"/panel/[slug]/alb
     <section className="space-y-4">
       <PanelPageHeader
         title={t.title}
-        description={photos.length === 0 ? t.soon : t.count(photos.length)}
+        description={photos.length > 0 ? t.count(photos.length) : undefined}
         action={
           photos.length > 0 && (
             <Button asChild className="min-h-11">
@@ -39,7 +39,7 @@ export default async function AlbumPage({ params }: PageProps<"/panel/[slug]/alb
           )
         }
       />
-      <CoupleAlbum photos={photos} />
+      {photos.length === 0 ? <PanelEmpty>{t.soon}</PanelEmpty> : <CoupleAlbum photos={photos} />}
     </section>
   );
 }

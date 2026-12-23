@@ -23,6 +23,9 @@ export default async function TablesPage({ params }: PageProps<"/panel/[slug]/me
   const groups = await withUser(user.id, (tx) => listPanelGroups(tx, wedding.id));
   const byTable = Map.groupBy(groups, (g) => g.table_name ?? t.noTable);
   const empty = byTable.size === 0 || (byTable.size === 1 && byTable.has(t.noTable));
+  // Orden natural (Mesa 2 antes que Mesa 10); "Sin mesa asignada" siempre al final.
+  const collator = new Intl.Collator("es", { numeric: true, sensitivity: "base" });
+  const tables = [...byTable.entries()].sort(([a], [b]) => (a === t.noTable ? 1 : b === t.noTable ? -1 : collator.compare(a, b)));
   return (
     <section className="space-y-4">
       {header}
@@ -30,10 +33,10 @@ export default async function TablesPage({ params }: PageProps<"/panel/[slug]/me
         <PanelEmpty>{t.empty}</PanelEmpty>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {[...byTable.entries()].map(([name, gs]) => (
+          {tables.map(([name, gs]) => (
             <section key={name} className="rounded-lg border bg-card px-4 py-4 sm:px-5">
               <div className="flex items-baseline justify-between gap-3">
-                <h3 className="min-w-0 truncate font-heading text-2xl leading-tight font-medium">{name}</h3>
+                <h3 className="nums min-w-0 truncate font-heading text-2xl leading-tight font-medium">{name}</h3>
                 <p className="nums shrink-0 text-sm text-muted-foreground">
                   {t.people(gs.reduce((s, g) => s + (g.status === "confirmado" ? g.attending_count : 0), 0))}
                 </p>

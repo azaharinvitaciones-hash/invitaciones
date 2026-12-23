@@ -41,7 +41,8 @@ export default async function GroupDetailPage({ params }: PageProps<"/panel/[slu
       </Link>
 
       <div className="-mt-2 space-y-2">
-        <div className="flex items-start justify-between gap-3">
+        {/* Teléfono: estado a la derecha. Pantallas anchas: junto al nombre, para leerlos juntos. */}
+        <div className="flex items-start justify-between gap-3 sm:justify-start sm:gap-4">
           <h2 className="min-w-0 font-heading text-3xl leading-tight font-medium text-balance">{d.group.display_name}</h2>
           <span className="shrink-0 pt-2">
             <RsvpStatusBadge status={d.group.status} />
