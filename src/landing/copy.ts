@@ -63,7 +63,7 @@ export const landing = {
       { feature: "wa_reminders", title: "Recordamos a quien no ha respondido", body: "Recordatorios por WhatsApp solo a pendientes, en horario decente y una sola vez por recordatorio." },
       { feature: "named_passes", title: "Cada invitado, con su pase", body: "Pase con nombre y QR. Nadie llega con «un amigo» que no estaba invitado." },
       { feature: "menu_allergies", title: "Menú y alergias al confirmar", body: "Cada persona elige su menú y nos cuenta sus alergias. El catering lo agradece." },
-      { feature: "export_level", title: "La lista final, lista para el salón", body: "Excel y PDF con asistentes, acompañantes, menús, alergias y mesas. Cuadra con tu panel." },
+      { feature: "export_level", title: "La lista final, lista para el salón", body: "Excel y PDF con asistentes, acompañantes, menús y alergias; con Concierge, también las mesas. Cuadra con tu panel." },
       { feature: "qr_checkin", title: "Entrada con código QR", body: "El personal del salón escanea el pase y registra la llegada. Sin listas de papel." },
       { feature: "photo_album", title: "Las fotos de tus invitados, en un solo álbum", body: "Un QR en las mesas: tus invitados suben sus fotos y tú las descargas todas juntas." },
       { feature: "wa_inbox", title: "Una línea de WhatsApp para tus invitados", body: "Respondemos dudas de horarios, lugares o acompañantes por ti." },

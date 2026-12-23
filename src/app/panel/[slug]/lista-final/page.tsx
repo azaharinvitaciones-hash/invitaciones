@@ -12,7 +12,7 @@ export const instant = false;
 
 export default async function FinalListPage({ params }: PageProps<"/panel/[slug]/lista-final">) {
   const { slug } = await params;
-  const { user, wedding, minPlanFor } = await loadPanel(slug);
+  const { user, wedding, has, minPlanFor } = await loadPanel(slug);
   const list = (await withUser(user.id, (tx) => buildFinalList(tx, wedding.id)))!;
   const t = getMessages().panel.finalList;
   const full = list.wedding.level === "completa";
@@ -23,7 +23,7 @@ export default async function FinalListPage({ params }: PageProps<"/panel/[slug]
   ];
   return (
     <section className="space-y-5">
-      <PanelPageHeader title={t.title} description={t.subtitle} />
+      <PanelPageHeader title={t.title} description={t.subtitle(full, has("tables"))} />
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {tiles.map((x) => (

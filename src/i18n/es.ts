@@ -632,7 +632,8 @@ export const es = {
     },
     finalList: {
       title: "Lista final para el salón",
-      subtitle: "Asistentes, acompañantes, menús, alergias y mesas, lista para enviar al salón y al catering.",
+      subtitle: (full: boolean, tables: boolean) =>
+        `${full ? (tables ? "Asistentes, acompañantes, menús, alergias y mesas" : "Asistentes, acompañantes, menús y alergias") : "Nombres y cantidades de quienes asisten"}. Lista para enviar al salón y al catering.`,
       excel: "Descargar Excel",
       pdf: "Descargar PDF",
       people: "Personas que asisten",
@@ -641,7 +642,7 @@ export const es = {
       children: "Menú infantil",
       pendingNote: (n: number) =>
         n === 0 ? "Todas las invitaciones ya respondieron." : `${n === 1 ? "1 invitación aún no responde" : `${n} invitaciones aún no responden`}: la lista se actualiza sola cuando lo hagan.`,
-      basicNote: "Tu paquete incluye la lista con nombres y cantidades. Menús, alergias y mesas están en Control Total.",
+      basicNote: "Tu paquete incluye la lista con nombres y cantidades. Los menús y las alergias están en Control Total; las mesas, en Concierge.",
       menus: "Menús",
     },
     invitation: {
@@ -694,7 +695,7 @@ export const es = {
         tables: "Organiza tus mesas y compártelas con el salón.",
         photo_album: "Tus invitados suben sus fotos escaneando un QR, y tú las descargas todas juntas.",
         menu_allergies: "Pregunta menú y alergias al confirmar.",
-        export_level: "Lista final completa con menús, alergias y mesas.",
+        export_level: "Lista final completa con menús y alergias.",
       },
     },
     tables: {
