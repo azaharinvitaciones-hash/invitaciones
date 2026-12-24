@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode
 import { useRouter } from "next/navigation";
 import { useFieldArray, useForm, useWatch, type Control, type UseFormRegister } from "react-hook-form";
 import { toast } from "sonner";
+import { PreviewFrame } from "@/components/shared/preview-frame";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -532,7 +533,7 @@ export function ContentEditor({
           </Button>
         </div>
         <div className="mx-auto w-[390px] max-w-full overflow-hidden rounded-[2.5rem] border-8 border-neutral-900 shadow-xl">
-          <iframe
+          <PreviewFrame
             key={previewKey}
             title={t.previewTitle}
             src={`/vista-previa/${weddingId}?abrir=1${language === "en" ? "&lang=en" : ""}`}

@@ -4,6 +4,7 @@ import { RequestChangeButton } from "@/components/panel/request-change";
 import { PanelBlock, PanelPageHeader } from "@/components/panel/page-header";
 import { loadPanel } from "@/lib/panel/context";
 import { designRounds } from "@/lib/panel/repo";
+import { PreviewFrame } from "@/components/shared/preview-frame";
 import { withUser } from "@/lib/db";
 import { getMessages } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -53,7 +54,7 @@ export default async function InvitationStatusPage({ params }: PageProps<"/panel
         </a>
       </div>
       <div className="mx-auto w-full max-w-[360px] overflow-hidden rounded-[2.5rem] border-[9px] border-[#1C2319] bg-card shadow-[0_50px_90px_-30px_rgb(0_0_0/0.6)]">
-        <iframe title={t.title} src={`/vista-previa/${wedding.id}`} className="block h-[min(700px,78svh)] w-full bg-card" />
+        <PreviewFrame title={t.title} src={`/vista-previa/${wedding.id}`} className="block h-[min(700px,78svh)] w-full bg-card" />
       </div>
     </div>
   );

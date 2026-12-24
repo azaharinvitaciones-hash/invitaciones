@@ -35,6 +35,7 @@ export function Experience({
 }) {
   const [opened, setOpened] = useState(initiallyOpened);
   const [playing, setPlaying] = useState(false);
+  // Sigue los eventos del audio: también puede pausarlo quien incrusta la invitación (PreviewFrame).
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const open = useCallback(() => {
@@ -44,7 +45,7 @@ export function Experience({
     const audio = audioRef.current;
     if (audio) {
       audio.volume = 0.55;
-      audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+      audio.play().catch(() => setPlaying(false));
     }
     const device = window.matchMedia("(pointer: coarse)").matches ? "mobile" : "desktop";
     void recordViewAction(token, device);
@@ -54,10 +55,9 @@ export function Experience({
     const audio = audioRef.current;
     if (!audio) return;
     if (audio.paused) {
-      audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+      audio.play().catch(() => setPlaying(false));
     } else {
       audio.pause();
-      setPlaying(false);
     }
   };
 
@@ -75,7 +75,7 @@ export function Experience({
           </div>
           {musicSrc && (
             <>
-              <audio ref={audioRef} src={musicSrc} preload="none" loop />
+              <audio ref={audioRef} src={musicSrc} preload="none" loop onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
               {opened && (
                 <button
                   type="button"

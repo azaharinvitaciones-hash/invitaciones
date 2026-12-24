@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { PreviewFrame } from "@/components/shared/preview-frame";
 
 /**
  * iframe que se carga cuando el navegador está libre (después del primer render), para que la
@@ -18,7 +19,7 @@ export function LazyFrame({ src, title, className, decorative = false }: { src: 
     return () => clearTimeout(id);
   }, []);
   return (
-    <iframe
+    <PreviewFrame
       title={title}
       src={ready ? src : undefined}
       loading="lazy"

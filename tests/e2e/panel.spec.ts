@@ -61,3 +61,24 @@ test("la pareja no puede abrir el panel de otra boda", async ({ browser }) => {
   expect(res?.ok()).toBe(true);
   await expect(couple.getByText(/Mariana|Diego/)).toHaveCount(0);
 });
+
+test("la música de la vista previa se detiene al cambiar de página en el panel", async ({ browser }) => {
+  const couple = await coupleSession(browser);
+  await couple.goto("/panel/valentina-y-andres/invitacion");
+  const preview = couple.frameLocator('iframe[src^="/vista-previa/"]');
+  // Centrado: la barra fija de abajo no debe tapar el sobre.
+  await couple.locator('iframe[src^="/vista-previa/"]').evaluate((f) => f.scrollIntoView({ block: "center" }));
+  await preview.getByRole("button", { name: /Abrir la invitación/ }).click();
+  await expect(preview.getByRole("button", { name: "Silenciar música" })).toBeVisible();
+
+  // Se guarda el audio: Next oculta la página al navegar, no la desmonta.
+  const audio = await preview.locator("audio").elementHandle();
+  expect(await audio!.evaluate((a) => (a as HTMLAudioElement).paused)).toBe(false);
+  await couple.locator('a[href="/panel/valentina-y-andres/invitados"]:visible').first().click();
+  await expect(couple).toHaveURL(/\/invitados$/);
+  await expect.poll(() => audio!.evaluate((a) => (a as HTMLAudioElement).paused)).toBe(true);
+
+  // Al volver, el botón refleja que está en pausa.
+  await couple.goBack();
+  await expect(preview.getByRole("button", { name: "Activar música" })).toBeVisible();
+});
